@@ -1,3 +1,4 @@
+import { Flower2 } from "lucide-react"
 import EdukasiDetailHeader from "./EdukasiDetailHeader"
 
 const anjuran = [
@@ -50,6 +51,12 @@ export default function TipsKehamilanScreen({ onBack }: { onBack: () => void }) 
               </li>
             ))}
           </ul>
+        </section>
+        <section aria-label="Pesan penutup" className="relative mt-8 overflow-hidden rounded-[22px] bg-[#EAF4F0] px-5 py-6">
+          <Flower2 aria-hidden="true" className="absolute right-4 top-4 size-6 text-[#7AAE9A]/60" strokeWidth={1.5} />
+          <p className="text-xs font-extrabold tracking-widest text-[#4A6E54]">Pesan untuk Bunda</p>
+          <p className="mt-4 text-xl font-bold leading-snug text-[#1D2B29]">Kehamilan yang sehat dimulai dari perhatian kecil setiap hari.</p>
+          <p className="mt-3 text-sm leading-relaxed text-[#33443F]">Jangan ragu untuk mencatat keluhan dan berkonsultasi dengan bidan di setiap tahap kehamilan Bunda.</p>
         </section>
         <button type="button" onClick={onBack} className="mt-6 min-h-11 w-full rounded-full bg-[#4A6E54] px-5 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D2B29]">Kembali ke Edukasi</button>
       </main>

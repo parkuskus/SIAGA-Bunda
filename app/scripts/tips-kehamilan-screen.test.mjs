@@ -27,7 +27,8 @@ try {
   assert.deepEqual(images.slice(1).map((src) => Number(src.split('/').at(-1)[0])), [1, 2, 3, 4, 5, 6, 7, 8, 9])
   for (const src of images) assert.ok(existsSync(`public${src}`), `Missing asset ${src}`)
   assert.match(html, /Kembali ke Edukasi<\/button>/)
-  assert.doesNotMatch(html, /Kehamilan yang sehat dimulai dari perhatian kecil|Sumber materi dari Materi Tambahan\.pdf/)
+  assert.match(html, /Hal yang Perlu Dihindari Selama Kehamilan[\s\S]*<section aria-label="Pesan penutup" class="[^"]*bg-\[#EAF4F0\][^"]*">[\s\S]*Pesan untuk Bunda[\s\S]*Kehamilan yang sehat dimulai dari perhatian kecil setiap hari\.[\s\S]*Jangan ragu untuk mencatat keluhan dan berkonsultasi dengan bidan di setiap tahap kehamilan Bunda\.[\s\S]*<\/section>[\s\S]*Kembali ke Edukasi<\/button>/)
+  assert.doesNotMatch(html, /Sumber materi dari Materi Tambahan\.pdf/)
 } finally {
   await server.close()
 }
