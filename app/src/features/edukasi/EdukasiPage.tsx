@@ -8,10 +8,12 @@ import TandaBahayaScreen from "./TandaBahayaScreen"
 import PsikologiScreen from "./PsikologiScreen"
 import ImdScreen from "./ImdScreen"
 import TandaPersalinanScreen from "./TandaPersalinanScreen"
+import TipsKehamilanScreen from "./TipsKehamilanScreen"
+import PerawatanBayiScreen from "./PerawatanBayiScreen"
 import type { ResultEducationTopic } from "./resultTopics"
 
 export default function EdukasiPage({ onOpenSkriningMental, isPostpartum, initialTopic = null, initialScreen = null, onTopicConsumed, onScreenConsumed }: { onOpenSkriningMental: () => void; isPostpartum: boolean; initialTopic?: ResultEducationTopic | null; initialScreen?: "janin" | null; onTopicConsumed: () => void; onScreenConsumed: () => void }) {
-  const [screen, setScreen] = useState<"menu" | "fertilisasi" | "janin" | "s06c" | "fisiologi" | "bahaya" | "psikologi" | "imd" | "persalinan">(() => initialScreen ?? initialTopic ?? "menu")
+  const [screen, setScreen] = useState<"menu" | "fertilisasi" | "janin" | "s06c" | "fisiologi" | "bahaya" | "psikologi" | "imd" | "persalinan" | "s06i" | "s06j">(() => initialScreen ?? initialTopic ?? "menu")
 
   useEffect(() => {
     if (initialTopic) onTopicConsumed()
@@ -41,6 +43,8 @@ export default function EdukasiPage({ onOpenSkriningMental, isPostpartum, initia
   }
   if (screen === "imd") return <ImdScreen onBack={() => setScreen("menu")} />
   if (screen === "persalinan") return <TandaPersalinanScreen onBack={() => setScreen("menu")} />
+  if (screen === "s06i") return <PerawatanBayiScreen onBack={() => setScreen("menu")} />
+  if (screen === "s06j") return <TipsKehamilanScreen onBack={() => setScreen("menu")} />
 
-  return <EdukasiMenuScreen onOpenFertilisasi={() => setScreen("fertilisasi")} onOpenJanin={() => setScreen("janin")} onOpenPlasenta={() => setScreen("s06c")} onOpenFisiologi={() => setScreen("fisiologi")} onOpenBahaya={() => setScreen("bahaya")} onOpenPsikologi={() => setScreen("psikologi")} onOpenImd={() => setScreen("imd")} onOpenPersalinan={() => setScreen("persalinan")} />
+  return <EdukasiMenuScreen onOpenFertilisasi={() => setScreen("fertilisasi")} onOpenJanin={() => setScreen("janin")} onOpenPlasenta={() => setScreen("s06c")} onOpenFisiologi={() => setScreen("fisiologi")} onOpenBahaya={() => setScreen("bahaya")} onOpenPsikologi={() => setScreen("psikologi")} onOpenImd={() => setScreen("imd")} onOpenPersalinan={() => setScreen("persalinan")} onOpenTipsKehamilan={() => setScreen("s06j")} onOpenPerawatanBayi={() => setScreen("s06i")} />
 }

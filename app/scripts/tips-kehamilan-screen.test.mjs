@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createServer } from 'vite'
+
+const server = await createServer({
+  cacheDir: 'node_modules/.vite-test-tips-kehamilan',
+  server: { middlewareMode: true, hmr: false },
+  optimizeDeps: { noDiscovery: true },
+  appType: 'custom',
+})
+try {
+  const { default: Screen } = await server.ssrLoadModule('/src/features/edukasi/TipsKehamilanScreen.tsx')
+  const html = renderToStaticMarkup(createElement(Screen, { onBack() {} }))
+  assert.match(html, /Tips Kehamilan Sehat/)
+  assert.match(html, /Mengapa Menjaga Pola Hidup Sehat/)
+  assert.match(html, /Pemeriksaan kehamilan secara rutin/)
+  assert.match(html, /5 Pilar Utama Kehamilan Sehat/)
+  assert.match(html, /Hal yang Perlu Dihindari Selama Kehamilan/)
+  for (const text of ['5–6 porsi', '8–10 gelas', 'minimal 6 kali', 'trimester 1', '7–8 jam', 'asap rokok', 'obat-obatan', 'gula', 'kelelahan']) {
+    assert.ok(html.includes(text), `Missing PDF content: ${text}`)
+  }
+  const images = [...html.matchAll(/src="(\/s-06\/s-06j\/[^"]+\.webp)"/g)].map((m) => m[1])
+  assert.equal(images.length, 10, 'one hero and nine illustrated steps')
+  assert.equal(images[0], '/s-06/s-06j/hero.webp')
+  assert.deepEqual(images.slice(1).map((src) => Number(src.split('/').at(-1)[0])), [1, 2, 3, 4, 5, 6, 7, 8, 9])
+  for (const src of images) assert.ok(existsSync(`public${src}`), `Missing asset ${src}`)
+  assert.match(html, /Kembali ke Edukasi<\/button>/)
+} finally {
+  await server.close()
+}
