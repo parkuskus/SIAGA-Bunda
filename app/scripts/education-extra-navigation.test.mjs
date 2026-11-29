@@ -18,8 +18,9 @@ try {
     onOpenTipsKehamilan() {}, onOpenPerawatanBayi() {},
   }))
   assert.match(html, /Materi kehamilan[\s\S]*Tips Kehamilan Sehat/)
-  assert.match(html, /Materi bayi baru lahir[\s\S]*Perawatan Bayi Baru Lahir/)
-  assert.ok(html.indexOf('Tips Kehamilan Sehat') < html.indexOf('Materi bayi baru lahir'))
+  assert.match(html, /Materi kehamilan[\s\S]*Tips Kehamilan Sehat[\s\S]*Perawatan Bayi Baru Lahir/)
+  assert.doesNotMatch(html, /Materi bayi baru lahir/)
+  assert.equal([...html.matchAll(/class="grid grid-cols-2 gap-3"/g)].length, 1, 'all topics share one grid')
   assert.match(html, /\/s-06\/s-06j\/thumbnail\.webp/)
   assert.match(html, /\/s-06\/s-06i\/thumbnail\.webp/)
   const source = readFileSync('src/features/edukasi/EdukasiPage.tsx', 'utf8')

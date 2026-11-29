@@ -18,7 +18,7 @@ try {
   assert.match(html, /Cuci tangan dengan sabun dan air mengalir/)
   assert.match(html, /Panduan Perawatan Harian Bayi Baru Lahir/)
   assert.match(html, /Hal yang Perlu Dihindari Saat Merawat Bayi/)
-  for (const text of ['28 hari', '2–3 jam', '8–12 kali', '6 jam', 'telentang', 'kasur yang datar', 'selimut longgar', 'tanpa indikasi medis', 'kunjungan neonatal']) {
+  for (const text of ['28 hari', '2–3 jam', '8–12 kali', '6 jam', 'telentang', 'kasur yang datar', 'selimut longgar', 'tanpa indikasi medis']) {
     assert.ok(html.includes(text), `Missing PDF content: ${text}`)
   }
   const images = [...html.matchAll(/src="(\/s-06\/s-06i\/[^"]+\.webp)"/g)].map((m) => m[1])
@@ -27,6 +27,7 @@ try {
   assert.deepEqual(images.slice(1).map((src) => Number(src.split('/').at(-1)[0])), [1, 2, 3, 4, 5, 6, 7, 8, 9])
   for (const src of images) assert.ok(existsSync(`public${src}`), `Missing asset ${src}`)
   assert.match(html, /Kembali ke Edukasi<\/button>/)
+  assert.doesNotMatch(html, /Merawat bayi baru lahir membutuhkan kesabaran dan kasih sayang|Sumber materi dari Materi Tambahan\.pdf/)
 } finally {
   await server.close()
 }

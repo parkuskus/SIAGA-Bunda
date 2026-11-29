@@ -22,14 +22,15 @@ const topik = [
   { judul: "IMD", keterangan: "Langkah awal menyusu bagi ibu dan bayi", icon: HeartHandshake, thumbnail: "/s-06/s-06g/thumbnail.webp", screen: "imd" },
   { judul: "Tanda Persalinan", keterangan: "Kenali tanda dan persiapkan persalinan", icon: Clock3, thumbnail: "/s-06/s-06h/thumbnail.webp", screen: "persalinan" },
   { judul: "Tips Kehamilan Sehat", keterangan: "Pola hidup sehat untuk Bunda dan janin", icon: BookHeart, thumbnail: "/s-06/s-06j/thumbnail.webp", screen: "s06j" },
-] satisfies { judul: string; keterangan: string; icon: LucideIcon; thumbnail?: string; screen?: "fertilisasi" | "janin" | "s06c" | "fisiologi" | "bahaya" | "psikologi" | "imd" | "persalinan" | "s06j" }[]
+  { judul: "Perawatan Bayi Baru Lahir", keterangan: "Panduan perawatan bayi di rumah", icon: Baby, thumbnail: "/s-06/s-06i/thumbnail.webp", screen: "s06i" },
+] satisfies { judul: string; keterangan: string; icon: LucideIcon; thumbnail?: string; screen?: "fertilisasi" | "janin" | "s06c" | "fisiologi" | "bahaya" | "psikologi" | "imd" | "persalinan" | "s06j" | "s06i" }[]
 
 type Props = { onOpenFertilisasi: () => void; onOpenJanin: () => void; onOpenPlasenta: () => void; onOpenFisiologi: () => void; onOpenBahaya: () => void; onOpenPsikologi: () => void; onOpenImd: () => void; onOpenPersalinan: () => void; onOpenTipsKehamilan: () => void; onOpenPerawatanBayi: () => void }
 
 export default function EdukasiMenuScreen({ onOpenFertilisasi, onOpenJanin, onOpenPlasenta, onOpenFisiologi, onOpenBahaya, onOpenPsikologi, onOpenImd, onOpenPersalinan, onOpenTipsKehamilan, onOpenPerawatanBayi }: Props) {
   const tile = ({ judul, keterangan, icon: Icon, thumbnail, screen }: (typeof topik)[number], index: number) => {
     const siap = Boolean(screen)
-    const bukaTopik = screen === "fertilisasi" ? onOpenFertilisasi : screen === "janin" ? onOpenJanin : screen === "s06c" ? onOpenPlasenta : screen === "bahaya" ? onOpenBahaya : screen === "psikologi" ? onOpenPsikologi : screen === "imd" ? onOpenImd : screen === "persalinan" ? onOpenPersalinan : screen === "s06j" ? onOpenTipsKehamilan : onOpenFisiologi
+    const bukaTopik = screen === "fertilisasi" ? onOpenFertilisasi : screen === "janin" ? onOpenJanin : screen === "s06c" ? onOpenPlasenta : screen === "bahaya" ? onOpenBahaya : screen === "psikologi" ? onOpenPsikologi : screen === "imd" ? onOpenImd : screen === "persalinan" ? onOpenPersalinan : screen === "s06j" ? onOpenTipsKehamilan : screen === "s06i" ? onOpenPerawatanBayi : onOpenFisiologi
     const isiTile = (
       <>
         <span className={`grid h-[92px] place-items-center overflow-hidden rounded-[18px] ${index % 2 === 0 ? "bg-[#EAF4F0]" : "bg-[#FFF1E8]"}`}>
@@ -70,15 +71,6 @@ export default function EdukasiMenuScreen({ onOpenFertilisasi, onOpenJanin, onOp
 
         <div className="grid grid-cols-2 gap-3">
           {topik.map(tile)}
-        </div>
-        <h2 className="mb-4 mt-8 text-lg font-bold text-[#1D2B29]">Materi bayi baru lahir</h2>
-        <div className="grid grid-cols-2 gap-3">
-          <button type="button" onClick={onOpenPerawatanBayi} className="flex min-h-[210px] flex-col rounded-[24px] bg-white p-3.5 text-left ring-1 ring-[#D9E7E2] transition-transform active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A6E54]">
-            <span className="grid h-[92px] place-items-center overflow-hidden rounded-[18px] bg-[#EAF4F0]"><img src="/s-06/s-06i/thumbnail.webp" alt="" aria-hidden="true" loading="lazy" className="h-full w-full object-cover" /></span>
-            <span className="mt-3 block text-[13px] font-bold leading-snug text-[#1D2B29]">Perawatan Bayi Baru Lahir</span>
-            <span className="mt-1 block text-xs leading-relaxed text-[#536961]">Panduan perawatan bayi di rumah</span>
-            <span className="mt-3 inline-flex min-h-8 items-center gap-1.5 self-start rounded-full bg-[#4A6E54] px-3 text-xs font-bold text-white">Baca materi<ArrowRight className="size-3.5" aria-hidden="true" /></span>
-          </button>
         </div>
       </section>
     </div>

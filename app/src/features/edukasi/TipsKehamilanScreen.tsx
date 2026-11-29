@@ -51,8 +51,6 @@ export default function TipsKehamilanScreen({ onBack }: { onBack: () => void }) 
             ))}
           </ul>
         </section>
-        <p className="mt-7 text-sm leading-relaxed text-[#33443F]">Kehamilan yang sehat dimulai dari perhatian kecil setiap hari. Jangan ragu untuk mencatat keluhan dan berkonsultasi dengan bidan di setiap tahap kehamilan Bunda.</p>
-        <p className="mt-5 text-sm text-[#536961]">Sumber materi dari Materi Tambahan.pdf.</p>
         <button type="button" onClick={onBack} className="mt-6 min-h-11 w-full rounded-full bg-[#4A6E54] px-5 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D2B29]">Kembali ke Edukasi</button>
       </main>
     </div>

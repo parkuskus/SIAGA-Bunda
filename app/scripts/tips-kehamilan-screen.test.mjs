@@ -27,6 +27,7 @@ try {
   assert.deepEqual(images.slice(1).map((src) => Number(src.split('/').at(-1)[0])), [1, 2, 3, 4, 5, 6, 7, 8, 9])
   for (const src of images) assert.ok(existsSync(`public${src}`), `Missing asset ${src}`)
   assert.match(html, /Kembali ke Edukasi<\/button>/)
+  assert.doesNotMatch(html, /Kehamilan yang sehat dimulai dari perhatian kecil|Sumber materi dari Materi Tambahan\.pdf/)
 } finally {
   await server.close()
 }
