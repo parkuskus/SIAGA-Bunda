@@ -36,8 +36,8 @@ serve(createDeleteAccountHandler({
   },
   hasMfa: async (token) => {
     if (!authClient) return false;
-    const { data: { claims }, error } = await authClient.auth.getClaims(token);
-    return !error && hasMfaClaim(claims);
+    const { data, error } = await authClient.auth.getClaims(token);
+    return !error && hasMfaClaim(data?.claims);
   },
   bucket,
   deleteUser: async (userId) => admin

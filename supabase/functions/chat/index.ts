@@ -48,8 +48,8 @@ serve(createChatHandler({
     const client = userClient(accessToken);
     const { data: { user }, error: authError } = await client.auth.getUser(accessToken);
     if (authError || !user) return null;
-    const { data: { claims }, error: claimsError } = await client.auth.getClaims(accessToken);
-    return { user, mfa: !claimsError && hasMfaClaim(claims) };
+    const { data, error: claimsError } = await client.auth.getClaims(accessToken);
+    return { user, mfa: !claimsError && hasMfaClaim(data?.claims) };
   },
   consumeRateLimit: async (userId) => {
     if (!SUPABASE_SERVICE_ROLE_KEY) throw new Error("chat rate limit unavailable");

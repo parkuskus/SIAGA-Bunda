@@ -80,7 +80,7 @@ export function createReminderHandler({ db, push, now, env, logger = console }: 
         if (doseLogs.error) { stage = "query-dose-logs"; throw doseLogs.error; }
         const minutes = (at: string) => Number(at.slice(0, 2)) * 60 + Number(at.slice(3, 5));
         const currentMinute = minutes(time);
-        const doseStatus = new Map((doseLogs.data ?? []).map((item: { suplemen_id: string; waktu: string; status: string }) =>
+        const doseStatus = new Map<string, string>((doseLogs.data ?? []).map((item: { suplemen_id: string; waktu: string; status: string }) =>
           [`${item.suplemen_id}|${normalizeTime(item.waktu)}`, item.status]));
 
         for (const row of reminders.data ?? []) {

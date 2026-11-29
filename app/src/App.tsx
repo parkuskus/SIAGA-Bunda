@@ -47,6 +47,11 @@ export default function App() {
     try { setIsPostpartum(localStorage.getItem("siaga_isPostpartum") === "true") } catch { /* Gunakan nilai awal bila storage browser dibatasi. */ }
     setOnboarding("app")
   }, [])
+  const leaveApp = useCallback((next: Exclude<Onboarding, "app">) => {
+    setWalkthroughUserId(null)
+    setWalkthroughOpen(false)
+    setOnboarding(next)
+  }, [])
   const consumeMentalDeepLink = useCallback(() => setOpenMentalFromEdu(false), [])
   const openEducationTopic = useCallback((topic: ResultEducationTopic) => {
     setEducationTopic(topic)
@@ -61,10 +66,7 @@ export default function App() {
 
   useEffect(() => {
     let active = true
-    if (onboarding !== "app") {
-      setWalkthroughUserId(null)
-      setWalkthroughOpen(false)
-    } else {
+    if (onboarding === "app") {
       void getCurrentUserId().then((userId) => {
         if (!active) return
         setWalkthroughUserId(userId)
@@ -83,17 +85,17 @@ export default function App() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY") {
-        setOnboarding("reset-password")
+        leaveApp("reset-password")
         return
       }
       if ((event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED") && session?.user) {
         if (event === "INITIAL_SESSION" && new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery") {
-          setOnboarding("reset-password")
+          leaveApp("reset-password")
           return
         }
         if (!hasVerifiedMfaToken(session.access_token)) {
           try { localStorage.setItem("siaga_logged_out", "true") } catch { /* RLS tetap menolak sesi tanpa MFA. */ }
-          setOnboarding("splash")
+          leaveApp("splash")
           queueMicrotask(() => { void supabase.auth.signOut({ scope: "local" }) })
           return
         }
@@ -107,13 +109,11 @@ export default function App() {
       }
       if (event === "SIGNED_OUT") {
         try { localStorage.setItem("siaga_logged_out", "true") } catch { /* Auth tetap keluar meski penanda lokal gagal. */ }
-        setWalkthroughUserId(null)
-        setWalkthroughOpen(false)
-        setOnboarding("splash")
+        leaveApp("splash")
       }
     })
     return () => subscription.unsubscribe()
-  }, [])
+  }, [leaveApp])
 
   // persist isPostpartum & cek 42 hari nifas selesai → buka kunci hamil lagi
   useEffect(() => {
@@ -143,20 +143,20 @@ export default function App() {
       <Suspense fallback={null}>
         <SplashScreen
           onAutoMasuk={enterApp}
-          onDaftar={() => setOnboarding("register")}
-          onMasuk={() => setOnboarding("login")}
+          onDaftar={() => leaveApp("register")}
+          onMasuk={() => leaveApp("login")}
         />
       </Suspense>
     )
   }
   if (onboarding === "register") {
-    return <Suspense fallback={null}><RegisterScreen onBack={() => setOnboarding("splash")} onSuccess={enterApp} onToLogin={() => setOnboarding("login")} /></Suspense>
+    return <Suspense fallback={null}><RegisterScreen onBack={() => leaveApp("splash")} onSuccess={enterApp} onToLogin={() => leaveApp("login")} /></Suspense>
   }
   if (onboarding === "login") {
-    return <Suspense fallback={null}><LoginScreen onBack={() => setOnboarding("splash")} onSuccess={enterApp} onPasswordRecovery={() => setOnboarding("reset-password")} onToRegister={() => setOnboarding("register")} /></Suspense>
+    return <Suspense fallback={null}><LoginScreen onBack={() => leaveApp("splash")} onSuccess={enterApp} onPasswordRecovery={() => leaveApp("reset-password")} onToRegister={() => leaveApp("register")} /></Suspense>
   }
   if (onboarding === "reset-password") {
-    return <Suspense fallback={null}><PasswordResetScreen onBack={() => setOnboarding("login")} /></Suspense>
+    return <Suspense fallback={null}><PasswordResetScreen onBack={() => leaveApp("login")} /></Suspense>
   }
 
   return (

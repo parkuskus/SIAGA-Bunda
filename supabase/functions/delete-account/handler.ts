@@ -63,7 +63,7 @@ export function createDeleteAccountHandler(deps: DeleteAccountDependencies): (re
     const paths: string[] = [];
     async function collect(folder: string) {
       for (let offset = 0; ; offset += 100) {
-        const { data, error } = await bucket.list(folder, {
+        const { data, error } = await bucket!.list(folder, {
           limit: 100,
           offset,
           sortBy: { column: "name", order: "asc" },

@@ -30,8 +30,8 @@ export async function getCurrentProfile(): Promise<Profile | null> {
   const uid = await getCurrentUserId()
   const p = await db.profiles.get(uid)
   if (p) {
-    if (p.pendingRegistration && !uid.startsWith("demo-")) {
-      const { pendingRegistration: _, ...profile } = p
+    const { pendingRegistration, ...profile } = p
+    if (pendingRegistration && !uid.startsWith("demo-")) {
       if (await syncProfile(profile) === "synced") {
         await db.profiles.put(profile)
         return profile
