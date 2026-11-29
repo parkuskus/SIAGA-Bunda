@@ -41,7 +41,12 @@ values (current_setting('siaga.rls_test.user_a')::uuid, 'rls-test-a'),
 on conflict (user_id) do update set penolong = excluded.penolong;
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', current_setting('siaga.rls_test.user_a'), true);
+select set_config('request.jwt.claim.sub', current_setting('siaga.rls_test.user_a'), true),
+       set_config('request.jwt.claims', jsonb_build_object(
+         'sub', current_setting('siaga.rls_test.user_a'),
+         'role', 'authenticated',
+         'app_mfa_verified', true
+       )::text, true);
 
 do $$
 declare
@@ -68,7 +73,12 @@ reset role;
 delete from public.birth_plans where user_id = current_setting('siaga.rls_test.user_a')::uuid;
 delete from public.birth_plans where user_id = current_setting('siaga.rls_test.user_c')::uuid;
 set local role authenticated;
-select set_config('request.jwt.claim.sub', current_setting('siaga.rls_test.user_a'), true);
+select set_config('request.jwt.claim.sub', current_setting('siaga.rls_test.user_a'), true),
+       set_config('request.jwt.claims', jsonb_build_object(
+         'sub', current_setting('siaga.rls_test.user_a'),
+         'role', 'authenticated',
+         'app_mfa_verified', true
+       )::text, true);
 
 do $$
 declare
@@ -89,7 +99,12 @@ begin
   if not rejected then raise exception 'RLS allowed user A to insert for user C'; end if;
 end $$;
 
-select set_config('request.jwt.claim.sub', current_setting('siaga.rls_test.user_b'), true);
+select set_config('request.jwt.claim.sub', current_setting('siaga.rls_test.user_b'), true),
+       set_config('request.jwt.claims', jsonb_build_object(
+         'sub', current_setting('siaga.rls_test.user_b'),
+         'role', 'authenticated',
+         'app_mfa_verified', true
+       )::text, true);
 do $$
 declare
   own_rows integer;
@@ -102,7 +117,8 @@ end $$;
 
 reset role;
 set local role anon;
-select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claim.sub', '', true),
+       set_config('request.jwt.claims', '{"role":"anon"}', true);
 do $$
 declare
   rejected boolean := false;
