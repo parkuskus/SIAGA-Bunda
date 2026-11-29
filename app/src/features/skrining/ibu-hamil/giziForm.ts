@@ -1,4 +1,5 @@
 import { db } from '@/data/db'
+import { createUuid } from '@/data/uuid'
 import { syncScreening } from '@/data/sync'
 import { evaluasiGizi } from '@/clinical-rules/imtLila'
 import { validateScreening } from '../screeningCompleteness'
@@ -32,7 +33,7 @@ export async function submitGizi(input: GiziInput) {
   // S-03b uses the same live calculation as its form preview.
   const { imt, imtKat, targetKg, lilaKat, kenaikanAktual, trajectory, warna } = evaluasiGizi(input)
 
-  const id = globalThis.crypto?.randomUUID?.() ?? ("demo-" + Date.now() + "-" + Math.random().toString(36).slice(2,8))
+  const id = createUuid()
   const createdAt = new Date().toISOString()
   const row = {
     id,

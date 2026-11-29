@@ -1,4 +1,5 @@
 import { db } from '@/data/db'
+import { createUuid } from '@/data/uuid'
 import { syncNifas, syncScreening } from '@/data/sync'
 import { warnaMEOWS } from '@/clinical-rules/meows'
 import { validateScreening } from '../screeningCompleteness'
@@ -73,11 +74,11 @@ export async function submitNifas(input: NifasInput) {
     if (input.mood !== undefined && input.mood >= 4) faktorAman.push('Suasana hati baik')
   }
 
-  const nifasRow = { id: globalThis.crypto?.randomUUID?.() ?? ("demo-" + Date.now() + "-" + Math.random().toString(36).slice(2,8)), userId: input.userId, hariKe: input.hariKe, parameterVital: { ...input, lochiaStage: stage }, status: kategori, createdAt: new Date().toISOString() }
+  const nifasRow = { id: createUuid(), userId: input.userId, hariKe: input.hariKe, parameterVital: { ...input, lochiaStage: stage }, status: kategori, createdAt: new Date().toISOString() }
   await db.nifasScreenings.put(nifasRow)
   syncNifas(nifasRow)
   // juga simpan ringkas ke screeningResults untuk histori S-03g
-  const sRow = { id: globalThis.crypto?.randomUUID?.() ?? ("demo-" + Date.now() + "-" + Math.random().toString(36).slice(2,8)), userId: input.userId, tipe: 'nifas', skor: input.hariKe, kategori, detail: { ...input, meows: warna, faktorRisiko, validasiKelengkapan: 1 }, createdAt: new Date().toISOString() }
+  const sRow = { id: createUuid(), userId: input.userId, tipe: 'nifas', skor: input.hariKe, kategori, detail: { ...input, meows: warna, faktorRisiko, validasiKelengkapan: 1 }, createdAt: new Date().toISOString() }
   await db.screeningResults.put(sRow)
   syncScreening(sRow as never)
   return { kategori, warna: kategori, meows: warna, faktorRisiko, faktorAman }

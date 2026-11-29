@@ -1,4 +1,5 @@
 import { db } from '@/data/db'
+import { createUuid } from '@/data/uuid'
 import type { ANCVisit } from '@/data/db'
 import { deleteSyncedAnc, syncAnc, type SyncOutcome } from '@/data/sync'
 import { generateANCJadwal, reconcileANCRecords, sameANCVisit } from '@/features/tracker/ancSchedule'
@@ -10,7 +11,7 @@ const todayISO = () => {
   return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
 }
 
-const newId = () => globalThis.crypto?.randomUUID?.() ?? `anc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+const newId = createUuid
 
 export async function reconcileANC(userId: string, hpht: string): Promise<ANCVisit[]> {
   const existing = await db.ancVisits.where('userId').equals(userId).toArray()

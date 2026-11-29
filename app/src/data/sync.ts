@@ -1,6 +1,7 @@
 import { db, type BirthPlan } from './db'
 import { supabase } from './supabase'
 import { syncFailureMessage } from '../features/sync/syncFailureCopy'
+import { createUuid, isUuid } from './uuid'
 
 // ponytail: offline queue — Dexie syncQueue + flush on online, never block local.
 // Mitigasi retensi iOS + offline submit (ARCHITECTURE.md:9): submit offline → enqueue → auto flush saat online.
@@ -8,6 +9,13 @@ import { syncFailureMessage } from '../features/sync/syncFailureCopy'
 type Op = 'insert' | 'upsert' | 'delete'
 export type SyncOutcome = 'synced' | 'queued' | 'failed' | 'skipped'
 let birthPlanSyncChain: Promise<void> = Promise.resolve()
+const uuidBackedTables: Record<string, string> = {
+  anc_visits: 'ancVisits',
+  screening_results: 'screeningResults',
+  weight_entries: 'weightEntries',
+  diary_entries: 'diaryEntries',
+  nifas_screenings: 'nifasScreenings',
+}
 
 function serializeBirthPlanSync<T>(work: () => Promise<T>): Promise<T> {
   const task = birthPlanSyncChain.then(work, work)
@@ -96,12 +104,36 @@ export async function flushSyncQueue(onFailure?: (message: string) => void): Pro
   const items = await db.syncQueue.toArray()
   if (!items.length) return 0
   let ok = 0
-  for (const it of items) {
+  for (const queued of items) {
+    let it = await db.syncQueue.get(queued.id!)
+    if (!it) continue
     if (String(it.payload.user_id ?? it.payload.id ?? '').startsWith('demo-')) {
       await db.syncQueue.delete(it.id!)
       continue
     }
     if (String(it.payload.user_id ?? it.payload.id ?? '') !== session.user.id) continue
+    if (uuidBackedTables[it.table] && typeof it.payload.id === 'string' && !isUuid(it.payload.id)) {
+      const oldId = it.payload.id
+      const sameRecord = (await db.syncQueue.where('table').equals(it.table).toArray())
+        .filter((item) => item.payload.id === oldId && item.payload.user_id === it!.payload.user_id)
+      if (it.op === 'delete' && !sameRecord.some((item) => item.op !== 'delete')) {
+        await db.syncQueue.bulkDelete(sameRecord.map((item) => item.id!))
+        continue
+      }
+      const id = createUuid()
+      const localTable = db.table(uuidBackedTables[it.table])
+      await db.transaction('rw', localTable, db.syncQueue, async () => {
+        const local = await localTable.get(oldId) as { id: string; userId?: string } | undefined
+        if (local && local.userId === session.user.id) {
+          await localTable.delete(oldId)
+          await localTable.put({ ...local, id } as never)
+        }
+        for (const item of sameRecord) {
+          await db.syncQueue.update(item.id!, { payload: { ...item.payload, id } })
+        }
+      })
+      it = { ...it, payload: { ...it.payload, id } }
+    }
     try {
       const send = async () => {
         if (it.table === 'birth_plans' && !await db.syncQueue.get(it.id!)) return { error: null, superseded: true }
@@ -118,7 +150,7 @@ export async function flushSyncQueue(onFailure?: (message: string) => void): Pro
       if (error) {
         const msg = error && typeof error === 'object' && 'message' in error ? String(error.message) : String(error)
         const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : ''
-        onFailure?.(syncFailureMessage(error))
+        onFailure?.(syncFailureMessage(error, it.table))
         console.warn('[sync] queue item rejected', { table: it.table, code: code || undefined })
         if (msg.includes('violates row-level') || msg.includes('foreign key') || msg.includes('JWT')) {
           console.warn('[sync] blocked by authorization; queued data retained')
@@ -130,7 +162,7 @@ export async function flushSyncQueue(onFailure?: (message: string) => void): Pro
       await db.syncQueue.delete(it.id!)
       ok++
     } catch (error) {
-      onFailure?.(syncFailureMessage(error))
+      onFailure?.(syncFailureMessage(error, it.table))
       console.warn('[sync] queue item failed before confirmation', { table: it.table })
       break
     }

@@ -1,4 +1,5 @@
 import { db } from '@/data/db'
+import { createUuid } from '@/data/uuid'
 import { syncScreening } from '@/data/sync'
 import { validateScreening } from '../screeningCompleteness'
 
@@ -45,7 +46,7 @@ export async function submitLaktasi(input: LaktasiInput) {
     faktorAman.push('Pelekatan dan payudara normal')
   }
 
-  const row = { id: globalThis.crypto?.randomUUID?.() ?? ("demo-" + Date.now() + "-" + Math.random().toString(36).slice(2,8)), userId: input.userId, tipe: 'laktasi', skor: input.bakPerHari, kategori: warna, detail: { ...input, masalah, faktorRisiko, validasiKelengkapan: 1 }, createdAt: new Date().toISOString() }
+  const row = { id: createUuid(), userId: input.userId, tipe: 'laktasi', skor: input.bakPerHari, kategori: warna, detail: { ...input, masalah, faktorRisiko, validasiKelengkapan: 1 }, createdAt: new Date().toISOString() }
   await db.screeningResults.put(row)
   syncScreening(row as never)
   return { warna, kategori: warna, masalah, faktorRisiko, faktorAman }

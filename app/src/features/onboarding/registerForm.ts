@@ -1,4 +1,5 @@
 import { db, type Profile } from '@/data/db'
+import { createUuid } from '@/data/uuid'
 import { syncProfile } from '@/data/sync'
 import { calcHPL, weeksFromHpht, trimester, progressPercent } from '@/clinical-rules/ukHpl'
 
@@ -73,7 +74,7 @@ export async function submitRegister(input: RegisterInput, userId?: string): Pro
   const hpl = calcHPL(input.hpht)
   const tri = trimester(uk)
   const progress = progressPercent(uk)
-  const id = userId ?? globalThis.crypto?.randomUUID?.() ?? ("demo-" + Date.now() + "-" + Math.random().toString(36).slice(2,8))
+  const id = userId ?? createUuid()
 
   const profile = createProfile(input, id)
 

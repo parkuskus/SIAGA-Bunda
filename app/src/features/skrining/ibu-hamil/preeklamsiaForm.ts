@@ -1,4 +1,5 @@
 import { db } from '@/data/db'
+import { createUuid } from '@/data/uuid'
 import { syncScreening } from '@/data/sync'
 import { calcMAP, kategoriMAP, kategoriTD } from '@/clinical-rules/mapCalculator'
 import { validateScreening } from '../screeningCompleteness'
@@ -75,7 +76,7 @@ export async function submitPreeklamsia(input: PreeklamsiaInput) {
   const perluAspirin = risikoTinggiEfektif && input.ukMinggu < 16
 
   const detail: Record<string, unknown> = { ...input, map, mapKat, tdKat, risikoTinggi: risikoTinggiEfektif, moderatCount, curigaPE, faktorRisiko, perluAspirin, validasiKelengkapan: 1 }
-  const row = { id: globalThis.crypto?.randomUUID?.() ?? ("demo-" + Date.now() + "-" + Math.random().toString(36).slice(2,8)), userId: input.userId, tipe: 'preeklamsia', skor: map, kategori, detail, createdAt: new Date().toISOString() }
+  const row = { id: createUuid(), userId: input.userId, tipe: 'preeklamsia', skor: map, kategori, detail, createdAt: new Date().toISOString() }
   await db.screeningResults.put(row)
   syncScreening(row as never)
   return { map, mapKat, tdKat, kategori, risikoTinggi: risikoTinggiEfektif, faktorRisiko, faktorAman, perluAspirin, ukMinggu: input.ukMinggu }

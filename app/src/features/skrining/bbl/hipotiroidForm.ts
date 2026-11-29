@@ -1,4 +1,5 @@
 import { db } from '@/data/db'
+import { createUuid } from '@/data/uuid'
 import { syncScreening } from '@/data/sync'
 import { validateScreening } from '../screeningCompleteness'
 
@@ -54,7 +55,7 @@ export async function submitHipotiroid(input: HipotiroidInput) {
     faktorAman.push('Tanpa gejala mencurigakan')
   }
 
-  const row = { id: globalThis.crypto?.randomUUID?.() ?? ("demo-" + Date.now() + "-" + Math.random().toString(36).slice(2,8)), userId: input.userId, tipe: 'hipotiroid', skor: input.sudahTSH ? 1 : 0, kategori, detail: { ...input, faktorRisiko, validasiKelengkapan: 1 }, createdAt: new Date().toISOString() }
+  const row = { id: createUuid(), userId: input.userId, tipe: 'hipotiroid', skor: input.sudahTSH ? 1 : 0, kategori, detail: { ...input, faktorRisiko, validasiKelengkapan: 1 }, createdAt: new Date().toISOString() }
   await db.screeningResults.put(row)
   syncScreening(row as never)
   return { kategori, warna: kategori, faktorRisiko, faktorAman }

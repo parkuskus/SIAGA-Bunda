@@ -1,4 +1,5 @@
 import { db } from '@/data/db'
+import { createUuid } from '@/data/uuid'
 import { syncScreening, syncWeight } from '@/data/sync'
 import { calcIMT, kategoriIMT } from '@/clinical-rules/imtLila'
 
@@ -19,7 +20,7 @@ export async function submitWeight(input: WeightInput) {
   if (!input.userId) throw new Error('userId wajib')
   if (input.bbKg < 20 || input.bbKg > 250) throw new Error('BB 20-250')
   const { imt, targetKg, kenaikan, trajectory } = hitung(input.bbKg, input.bbPreKg, input.tbCm, input.ukMinggu)
-  const wId = globalThis.crypto?.randomUUID?.() ?? ("demo-" + Date.now() + "-" + Math.random().toString(36).slice(2,8))
+  const wId = createUuid()
   const wRow = { id: wId, userId: input.userId, tanggal: input.tanggal, beratKg: input.bbKg, createdAt: input.createdAt ?? new Date().toISOString() }
   await db.weightEntries.put(wRow)
   syncWeight(wRow)
@@ -36,7 +37,7 @@ export async function rebuildWeightMirror(userId: string, tanggal: string, ctx: 
   if (!list.length) return
   const latest = list[list.length - 1]
   const { imt, targetKg, kenaikan, trajectory } = hitung(latest.beratKg, ctx.bbPreKg, ctx.tbCm, ctx.ukMinggu)
-  const sRow = { id: globalThis.crypto?.randomUUID?.() ?? ("demo-" + Date.now() + "-" + Math.random().toString(36).slice(2,8)), userId, tipe: 'weight', skor: kenaikan, kategori: trajectory === 'Normal' ? 'HIJAU' : trajectory === 'Kurang' ? 'KUNING' : 'MERAH', detail: { tanggal, bbKg: latest.beratKg, bbPreKg: ctx.bbPreKg, tbCm: ctx.tbCm, ukMinggu: ctx.ukMinggu, imt, targetKg, kenaikan, trajectory }, createdAt: new Date().toISOString() } as const
+  const sRow = { id: createUuid(), userId, tipe: 'weight', skor: kenaikan, kategori: trajectory === 'Normal' ? 'HIJAU' : trajectory === 'Kurang' ? 'KUNING' : 'MERAH', detail: { tanggal, bbKg: latest.beratKg, bbPreKg: ctx.bbPreKg, tbCm: ctx.tbCm, ukMinggu: ctx.ukMinggu, imt, targetKg, kenaikan, trajectory }, createdAt: new Date().toISOString() } as const
   await db.screeningResults.put(sRow as never)
   syncScreening(sRow as never)
 }

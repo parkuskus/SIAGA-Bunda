@@ -1,4 +1,5 @@
 import { db } from '@/data/db'
+import { createUuid } from '@/data/uuid'
 import { syncScreening } from '@/data/sync'
 import { validateScreening } from '../screeningCompleteness'
 
@@ -67,7 +68,7 @@ export async function submitDangerSign(input: DangerSignInput) {
     faktorAman.push('Gerakan janin baik dan tidak ada keluhan akut')
   }
 
-  const row = { id: globalThis.crypto?.randomUUID?.() ?? ("demo-" + Date.now() + "-" + Math.random().toString(36).slice(2,8)), userId: input.userId, tipe: 'danger_sign', skor: flags.length, kategori, detail: { ...input, flags, faktorRisiko, validasiKelengkapan: 1 }, createdAt: new Date().toISOString() }
+  const row = { id: createUuid(), userId: input.userId, tipe: 'danger_sign', skor: flags.length, kategori, detail: { ...input, flags, faktorRisiko, validasiKelengkapan: 1 }, createdAt: new Date().toISOString() }
   await db.screeningResults.put(row)
   syncScreening(row as never)
   return { kategori, flags, faktorRisiko, faktorAman }

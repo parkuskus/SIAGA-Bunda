@@ -1,8 +1,20 @@
-export function syncFailureMessage(error: unknown): string {
+const tableLabels: Record<string, string> = {
+  anc_visits: "Jadwal ANC",
+  screening_results: "Hasil skrining",
+  weight_entries: "Catatan berat",
+  diary_entries: "Catatan harian",
+  nifas_screenings: "Skrining nifas",
+}
+
+export function syncFailureMessage(error: unknown, table?: string): string {
   const value = error && typeof error === "object" ? error as { code?: unknown; message?: unknown } : {}
   const code = typeof value.code === "string" ? value.code : ""
   const message = typeof value.message === "string" ? value.message.toLowerCase() : ""
+  const label = tableLabels[table ?? ""]
 
+  if (code === "22P02") {
+    return `${label ? `${label} memiliki` : "Data memiliki"} format ID yang tidak sesuai${/uuid/.test(message) ? " (UUID)" : ""} (22P02). Data tetap tersimpan di perangkat.`
+  }
   if (["42501", "401", "403", "PGRST301"].includes(code) || /row-level|permission|jwt/.test(message)) {
     return `Server menolak izin akun${code ? ` (${code})` : ""}. Data tetap tersimpan di perangkat.`
   }

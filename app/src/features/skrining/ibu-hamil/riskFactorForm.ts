@@ -1,4 +1,5 @@
 import { db } from '@/data/db'
+import { createUuid } from '@/data/uuid'
 import { syncScreening } from '@/data/sync'
 import { scorePoedji } from '@/clinical-rules/poedjiRochjati'
 import { validateScreening } from '../screeningCompleteness'
@@ -86,7 +87,7 @@ export async function submitRiskFactor(input: RiskFactorInput) {
     if (input.sistolik < 140 && input.diastolik < 90) faktorAman.push(`TD ${input.sistolik}/${input.diastolik} normal`)
   }
 
-  const id = globalThis.crypto?.randomUUID?.() ?? `rf-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+  const id = createUuid()
   const createdAt = new Date().toISOString()
   const row = {
     id,
