@@ -26,7 +26,6 @@ export default function WelcomeWalkthrough({ open, isPostpartum, activeTab, onNa
 
   useEffect(() => {
     if (!open || !step || activeTab !== step.tab) return
-    setTargetRect(null)
     let target: HTMLElement | null = null
     let resizeObserver: ResizeObserver | null = null
     const update = () => {
@@ -38,6 +37,7 @@ export default function WelcomeWalkthrough({ open, isPostpartum, activeTab, onNa
     const observer = new MutationObserver(update)
     observer.observe(document.body, { childList: true, subtree: true })
     const frame = window.requestAnimationFrame(() => {
+      setTargetRect(null)
       update()
       target?.scrollIntoView({ behavior: "smooth", block: "center" })
       update()

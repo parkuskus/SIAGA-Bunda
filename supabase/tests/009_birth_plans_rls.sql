@@ -2,16 +2,33 @@
 begin;
 
 create temporary table birth_plan_rls_test_users on commit drop as
-select (array_agg(id order by id))[1] as user_a,
-       (array_agg(id order by id))[2] as user_b,
-       (array_agg(id order by id))[3] as user_c
-from public.profiles;
+select '00000000-0000-4000-8000-000000000009'::uuid as user_a,
+       '00000000-0000-4000-8000-000000000015'::uuid as user_b,
+       '00000000-0000-4000-8000-000000000016'::uuid as user_c;
 
-do $$ begin
-  if (select user_c from birth_plan_rls_test_users) is null then
-    raise exception 'RLS smoke test requires three existing test profiles';
-  end if;
-end $$;
+insert into auth.users (
+  id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+)
+select user_id, 'authenticated', 'authenticated', email, '', now(),
+       '{}'::jsonb, '{}'::jsonb, now(), now()
+from (
+  select user_a as user_id, 'birth-plan-rls-a@example.test' as email from birth_plan_rls_test_users
+  union all
+  select user_b, 'birth-plan-rls-b@example.test' from birth_plan_rls_test_users
+  union all
+  select user_c, 'birth-plan-rls-c@example.test' from birth_plan_rls_test_users
+) as test_users;
+
+insert into public.profiles (id, nama, email)
+select user_id, email, email
+from (
+  select user_a as user_id, 'birth-plan-rls-a@example.test' as email from birth_plan_rls_test_users
+  union all
+  select user_b, 'birth-plan-rls-b@example.test' from birth_plan_rls_test_users
+  union all
+  select user_c, 'birth-plan-rls-c@example.test' from birth_plan_rls_test_users
+) as test_users;
 
 select set_config('siaga.rls_test.user_a', user_a::text, true),
        set_config('siaga.rls_test.user_b', user_b::text, true),
@@ -24,7 +41,12 @@ values (current_setting('siaga.rls_test.user_a')::uuid, 'rls-test-a'),
 on conflict (user_id) do update set penolong = excluded.penolong;
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', current_setting('siaga.rls_test.user_a'), true);
+select set_config('request.jwt.claim.sub', current_setting('siaga.rls_test.user_a'), true),
+       set_config('request.jwt.claims', jsonb_build_object(
+         'sub', current_setting('siaga.rls_test.user_a'),
+         'role', 'authenticated',
+         'app_mfa_verified', true
+       )::text, true);
 
 do $$
 declare
@@ -51,7 +73,12 @@ reset role;
 delete from public.birth_plans where user_id = current_setting('siaga.rls_test.user_a')::uuid;
 delete from public.birth_plans where user_id = current_setting('siaga.rls_test.user_c')::uuid;
 set local role authenticated;
-select set_config('request.jwt.claim.sub', current_setting('siaga.rls_test.user_a'), true);
+select set_config('request.jwt.claim.sub', current_setting('siaga.rls_test.user_a'), true),
+       set_config('request.jwt.claims', jsonb_build_object(
+         'sub', current_setting('siaga.rls_test.user_a'),
+         'role', 'authenticated',
+         'app_mfa_verified', true
+       )::text, true);
 
 do $$
 declare
@@ -72,7 +99,12 @@ begin
   if not rejected then raise exception 'RLS allowed user A to insert for user C'; end if;
 end $$;
 
-select set_config('request.jwt.claim.sub', current_setting('siaga.rls_test.user_b'), true);
+select set_config('request.jwt.claim.sub', current_setting('siaga.rls_test.user_b'), true),
+       set_config('request.jwt.claims', jsonb_build_object(
+         'sub', current_setting('siaga.rls_test.user_b'),
+         'role', 'authenticated',
+         'app_mfa_verified', true
+       )::text, true);
 do $$
 declare
   own_rows integer;
@@ -85,7 +117,8 @@ end $$;
 
 reset role;
 set local role anon;
-select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claim.sub', '', true),
+       set_config('request.jwt.claims', '{"role":"anon"}', true);
 do $$
 declare
   rejected boolean := false;

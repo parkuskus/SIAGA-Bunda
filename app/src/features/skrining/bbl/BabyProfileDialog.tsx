@@ -36,11 +36,14 @@ export default function BabyProfileDialog({
 
   useEffect(() => {
     if (!open) return
-    setNama(defaultLabel)
-    setDataLahir(defaultDate)
-    setBerat("")
-    setPanjang("")
-    setError(null)
+    const frame = requestAnimationFrame(() => {
+      setNama(defaultLabel)
+      setDataLahir(defaultDate)
+      setBerat("")
+      setPanjang("")
+      setError(null)
+    })
+    return () => cancelAnimationFrame(frame)
   }, [open, defaultLabel, defaultDate])
 
   const save = async () => {

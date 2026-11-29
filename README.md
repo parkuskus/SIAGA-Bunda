@@ -68,6 +68,15 @@ Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `app/.env` to enable Sup
 
 ## How To Deploy
 
+### CI and release gate
+
+Pull requests targeting `main` must pass the required app, Edge Function,
+local Supabase, and staging integration checks before they can merge. Fork
+pull requests remain blocked if GitHub withholds the staging secrets; run the
+same change from a trusted branch before merging. A merge to `main` triggers the
+existing Cloudflare Pages GitHub integration. CI does not deploy Supabase
+migrations or Edge Functions.
+
 ### Frontend
 
 Deploy with Cloudflare Pages using these settings

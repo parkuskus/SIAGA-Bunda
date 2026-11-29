@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test scripts/*.test.mjs",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test --test-concurrency=1 scripts/*.test.mjs",
+    "test:edge-functions": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test ../supabase/functions/_shared/emailMfa.test.mjs ../supabase/functions/_shared/emailMfaHandlers.test.mjs ../supabase/functions/_shared/reminderSchedule.test.mjs ../supabase/functions/chat/handler.test.mjs ../supabase/functions/dispatch-reminders/handler.test.mjs ../supabase/functions/delete-account/handler.test.mjs",
+    "test:staging:unit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test scripts/staging-supabase.test.mjs",
+    "test:staging": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/staging-supabase.mjs",
     "eval:chat:live": "node --env-file=../supabase/.env.staging --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/eval-chat-live.mjs",
     "preview": "vite preview"
   },
