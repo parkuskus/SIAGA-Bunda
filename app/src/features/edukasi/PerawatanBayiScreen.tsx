@@ -2,7 +2,7 @@ import { Flower2 } from "lucide-react"
 import EdukasiDetailHeader from "./EdukasiDetailHeader"
 
 const anjuran = [
-  { judul: "Berikan ASI Eksklusif Sesering Mungkin", gambar: "1-asi-eksklusif.webp", isi: "Susui bayi sesuai keinginannya (on demand), minimal setiap 2–3 jam sekali (8–12 kali sehari), tanpa memberikan makanan atau minuman tambahan lain selain ASI hingga usia 6 bulan." },
+  { judul: "Berikan ASI Eksklusif Sesering Mungkin", gambar: "hero.webp", isi: "Susui bayi sesuai keinginannya (on demand), minimal setiap 2–3 jam sekali (8–12 kali sehari), tanpa memberikan makanan atau minuman tambahan lain selain ASI hingga usia 6 bulan." },
   { judul: "Jaga Kehangatan Tubuh Bayi", gambar: "2-kehangatan-bayi.webp", isi: "Pakaikan pakaian yang lembut, kering, dan nyaman, gunakan topi atau selimut bila suhu ruangan dingin, serta segera ganti popok atau pakaian yang basah." },
   { judul: "Rawat Tali Pusat dengan Prinsip Bersih dan Kering", gambar: "3-tali-pusat.webp", isi: "Biarkan tali pusat terbuka dan kering tanpa membubuhkan ramuan, bedak, atau alkohol. Lipat bagian atas popok di bawah tali pusat agar tidak terkena urin atau tinja." },
   { judul: "Mandikan Bayi Secara Aman", gambar: "4-mandi-bayi.webp", isi: "Tunda memandikan bayi setidaknya hingga 6 jam setelah lahir (atau sesuai arahan tenaga kesehatan). Gunakan air hangat dan pastikan ruangan tidak berangin agar bayi tidak kedinginan." },
@@ -21,7 +21,7 @@ export default function PerawatanBayiScreen({ onBack }: { onBack: () => void }) 
     <div className="-mx-4 -mt-5">
       <EdukasiDetailHeader nomor={9} label="Perawatan Bayi" judul="Panduan Perawatan Bayi Baru Lahir di Rumah" deskripsi="Rawat bayi dengan bersih dan aman selama masa neonatal." teksBagikan="Baca Panduan Perawatan Bayi Baru Lahir di SIAGA Bunda." onBack={onBack} />
       <main className="relative mx-4 rounded-t-[32px] bg-[#FFFCF6] px-5 pb-36 pt-5">
-        <img src="/s-06/s-06i/hero.webp" alt="Bunda dan pasangan bersama bayi baru lahir" className="block h-auto w-full rounded-[20px]" />
+        <img src="/s-06/s-06i/1-asi-eksklusif-background.webp" alt="Bunda dan pasangan merawat bayi baru lahir" className="block h-auto w-full rounded-[20px]" />
         <section className="mt-6">
           <h2 className="text-lg font-extrabold text-[#1D2B29]">Mengapa Perawatan Awal Bayi Baru Lahir Sangat Penting?</h2>
           <p className="mt-2 text-sm leading-relaxed text-[#33443F]">Masa 28 hari pertama setelah lahir (masa neonatal) merupakan periode penyesuaian penting bagi bayi dari lingkungan dalam rahim ke dunia luar. Perawatan yang tepat dan bersih di rumah membantu menjaga suhu tubuh bayi tetap stabil, mencegah infeksi, dan mendukung tumbuh kembang optimal.</p>

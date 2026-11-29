@@ -1,5 +1,6 @@
 import { db, type BirthPlan } from './db'
 import { supabase } from './supabase'
+import { syncFailureMessage } from '../features/sync/syncFailureCopy'
 
 // ponytail: offline queue — Dexie syncQueue + flush on online, never block local.
 // Mitigasi retensi iOS + offline submit (ARCHITECTURE.md:9): submit offline → enqueue → auto flush saat online.
@@ -86,9 +87,12 @@ async function fireOrQueue(table: string, op: Op, payload: Record<string, unknow
   }
 }
 
-export async function flushSyncQueue(): Promise<number> {
+export async function flushSyncQueue(onFailure?: (message: string) => void): Promise<number> {
   const { data: { session } } = await supabase.auth.getSession()
-  if (!session) return 0
+  if (!session) {
+    onFailure?.('Sesi akun tidak aktif. Masuk kembali untuk mengirim data yang tersimpan.')
+    return 0
+  }
   const items = await db.syncQueue.toArray()
   if (!items.length) return 0
   let ok = 0
@@ -112,7 +116,10 @@ export async function flushSyncQueue(): Promise<number> {
       if (result.superseded) continue
       const { error } = result
       if (error) {
-        const msg = String(error)
+        const msg = error && typeof error === 'object' && 'message' in error ? String(error.message) : String(error)
+        const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : ''
+        onFailure?.(syncFailureMessage(error))
+        console.warn('[sync] queue item rejected', { table: it.table, code: code || undefined })
         if (msg.includes('violates row-level') || msg.includes('foreign key') || msg.includes('JWT')) {
           console.warn('[sync] blocked by authorization; queued data retained')
           break
@@ -122,7 +129,9 @@ export async function flushSyncQueue(): Promise<number> {
       }
       await db.syncQueue.delete(it.id!)
       ok++
-    } catch {
+    } catch (error) {
+      onFailure?.(syncFailureMessage(error))
+      console.warn('[sync] queue item failed before confirmation', { table: it.table })
       break
     }
   }

@@ -12,6 +12,7 @@ export default function SyncStatusNotice() {
   const [online, setOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine)
   const [retrying, setRetrying] = useState(false)
   const [retryFailed, setRetryFailed] = useState(false)
+  const [retryMessage, setRetryMessage] = useState("")
 
   useEffect(() => {
     const updateNetwork = () => setOnline(navigator.onLine)
@@ -48,8 +49,9 @@ export default function SyncStatusNotice() {
   const retry = async () => {
     setRetrying(true)
     setRetryFailed(false)
+    setRetryMessage("")
     try {
-      await flushSyncQueue()
+      await flushSyncQueue(setRetryMessage)
       const { data: { session } } = await supabase.auth.getSession()
       const remaining = session
         ? await db.syncQueue.where("userId").equals(session.user.id).count()
@@ -58,13 +60,14 @@ export default function SyncStatusNotice() {
       setRetryFailed(remaining > 0)
     } catch {
       setRetryFailed(true)
+      setRetryMessage("Pemeriksaan sesi atau antrean gagal. Data tetap tersimpan di perangkat.")
     } finally {
       setRetrying(false)
     }
   }
 
   if (online && pending === 0 && !retryFailed) return null
-  const message = syncNoticeMessage(pending, online, retryFailed)
+  const message = retryMessage || syncNoticeMessage(pending, online, retryFailed)
 
   return (
     <aside className="mb-3 flex items-center gap-3 rounded-2xl bg-[#FFF1E8] px-3.5 py-3 text-[#33443F]" role="status" aria-live="polite">

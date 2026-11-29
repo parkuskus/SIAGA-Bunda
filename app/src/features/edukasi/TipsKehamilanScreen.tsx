@@ -2,7 +2,7 @@ import { Flower2 } from "lucide-react"
 import EdukasiDetailHeader from "./EdukasiDetailHeader"
 
 const anjuran = [
-  { judul: "Penuhi Gizi Seimbang dan Cairan Tubuh", gambar: "1-gizi-cairan.webp", isi: "Konsumsi makanan bergizi beragam 5–6 porsi per hari (karbohidrat, protein hewani dan nabati, sayur, buah) serta minum air putih sekitar 8–10 gelas per hari." },
+  { judul: "Penuhi Gizi Seimbang dan Cairan Tubuh", gambar: "hero.webp", isi: "Konsumsi makanan bergizi beragam 5–6 porsi per hari (karbohidrat, protein hewani dan nabati, sayur, buah) serta minum air putih sekitar 8–10 gelas per hari." },
   { judul: "Rutin Minum Suplemen Sesuai Anjuran", gambar: "2-suplemen.webp", isi: "Konsumsi Tablet Tambah Darah (TTD) atau multivitamin kehamilan (asam folat dan kalsium) secara teratur sesuai petunjuk bidan atau dokter." },
   { judul: "Periksa Kehamilan Secara Teratur (ANC)", gambar: "3-periksa-kehamilan.webp", isi: "Lakukan pemeriksaan minimal 6 kali selama kehamilan (2 kali di trimester 1, 1 kali di trimester 2, dan 3 kali di trimester 3) serta catat hasilnya di Buku KIA." },
   { judul: "Tetap Aktif Bergerak dan Istirahat Cukup", gambar: "4-aktivitas-istirahat.webp", isi: "Lakukan aktivitas ringan seperti jalan pagi atau senam hamil bila memungkinkan, serta pastikan tidur cukup (7–8 jam malam hari dan istirahat siang)." },
@@ -21,7 +21,7 @@ export default function TipsKehamilanScreen({ onBack }: { onBack: () => void }) 
     <div className="-mx-4 -mt-5">
       <EdukasiDetailHeader nomor={10} label="Tips Kehamilan" judul="Tips Kehamilan Sehat" deskripsi="Menjaga kesehatan Bunda dan tumbuh kembang janin." teksBagikan="Baca Tips Kehamilan Sehat di SIAGA Bunda." onBack={onBack} />
       <main className="relative mx-4 rounded-t-[32px] bg-[#FFFCF6] px-5 pb-36 pt-5">
-        <img src="/s-06/s-06j/hero.webp" alt="Bunda dan pasangan mempertimbangkan pola hidup sehat selama kehamilan" className="block h-auto w-full rounded-[20px]" />
+        <img src="/s-06/s-06j/1-gizi-cairan-background.webp" alt="Bunda hamil dan pasangan membahas pola hidup sehat" className="block h-auto w-full rounded-[20px]" />
         <section className="mt-6">
           <h2 className="text-lg font-extrabold text-[#1D2B29]">Mengapa Menjaga Pola Hidup Sehat Saat Hamil Itu Penting?</h2>
           <p className="mt-2 text-sm leading-relaxed text-[#33443F]">Selama masa kehamilan, tubuh Bunda mengalami berbagai perubahan untuk mendukung pertumbuhan dan perkembangan janin. Pola hidup sehat, pemenuhan gizi seimbang, serta pemeriksaan kehamilan yang teratur membantu mencegah risiko komplikasi dan memastikan si kecil tumbuh optimal.</p>

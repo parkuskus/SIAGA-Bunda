@@ -23,8 +23,9 @@ try {
   }
   const images = [...html.matchAll(/src="(\/s-06\/s-06j\/[^"]+\.webp)"/g)].map((m) => m[1])
   assert.equal(images.length, 10, 'one hero and nine illustrated steps')
-  assert.equal(images[0], '/s-06/s-06j/hero.webp')
-  assert.deepEqual(images.slice(1).map((src) => Number(src.split('/').at(-1)[0])), [1, 2, 3, 4, 5, 6, 7, 8, 9])
+  assert.equal(images[0], '/s-06/s-06j/1-gizi-cairan-background.webp')
+  assert.equal(images[1], '/s-06/s-06j/hero.webp')
+  assert.deepEqual(images.slice(2).map((src) => Number(src.split('/').at(-1)[0])), [2, 3, 4, 5, 6, 7, 8, 9])
   for (const src of images) assert.ok(existsSync(`public${src}`), `Missing asset ${src}`)
   assert.match(html, /Kembali ke Edukasi<\/button>/)
   assert.match(html, /Hal yang Perlu Dihindari Selama Kehamilan[\s\S]*<section aria-label="Pesan penutup" class="[^"]*bg-\[#EAF4F0\][^"]*">[\s\S]*Pesan untuk Bunda[\s\S]*Kehamilan yang sehat dimulai dari perhatian kecil setiap hari\.[\s\S]*Jangan ragu untuk mencatat keluhan dan berkonsultasi dengan bidan di setiap tahap kehamilan Bunda\.[\s\S]*<\/section>[\s\S]*Kembali ke Edukasi<\/button>/)
