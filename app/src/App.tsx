@@ -11,6 +11,7 @@ import SyncStatusNotice from "@/features/sync/SyncStatusNotice"
 import type { ResultEducationTopic } from "@/features/edukasi/resultTopics"
 import WelcomeWalkthrough from "@/features/onboarding/WelcomeWalkthrough"
 import { markWalkthroughSeen, shouldShowWalkthrough } from "@/features/onboarding/walkthroughState"
+import { openMentalScreen } from "@/features/skrining/openMentalScreen"
 
 const BerandaPage = lazy(() => import("@/features/beranda/BerandaPage"))
 const SkriningPage = lazy(() => import("@/features/skrining/SkriningPage"))
@@ -33,7 +34,7 @@ export default function App() {
   })
   const [showBirth, setShowBirth] = useState(false)
   const [showChat, setShowChat] = useState(false)
-  const [openMentalFromEdu, setOpenMentalFromEdu] = useState(false)
+  const [openMentalForm, setOpenMentalForm] = useState(false)
   const [educationTopic, setEducationTopic] = useState<ResultEducationTopic | null>(null)
   const [educationScreen, setEducationScreen] = useState<"janin" | null>(null)
   const [onboarding, setOnboarding] = useState<Onboarding>("splash")
@@ -51,7 +52,8 @@ export default function App() {
     setWalkthroughOpen(false)
     setOnboarding(next)
   }, [])
-  const consumeMentalDeepLink = useCallback(() => setOpenMentalFromEdu(false), [])
+  const consumeMentalDeepLink = useCallback(() => setOpenMentalForm(false), [])
+  const onOpenMental = useCallback(() => openMentalScreen(setTab, setOpenMentalForm), [])
   const openEducationTopic = useCallback((topic: ResultEducationTopic) => {
     setEducationTopic(topic)
     setTab("edukasi")
@@ -175,10 +177,11 @@ export default function App() {
               setTab={setTab}
               setShowBottomNav={setShowBottomNav}
               onOpenFetalEducation={openFetalEducation}
+              onOpenMental={onOpenMental}
             />
           )}
-          {tab === "skrining" && <SkriningPage setTab={setTab} setShowBirth={setShowBirth} isPostpartum={isPostpartum} setShowBottomNav={setShowBottomNav} initialForm={openMentalFromEdu ? "mental" : null} onInitialFormConsumed={consumeMentalDeepLink} onOpenEducationTopic={openEducationTopic} onOpenChat={() => setShowChat(true)} />}
-          {tab === "edukasi" && <EdukasiPage initialTopic={educationTopic} initialScreen={educationScreen} onTopicConsumed={consumeEducationTopic} onScreenConsumed={consumeEducationScreen} onOpenSkriningMental={() => { setOpenMentalFromEdu(true); setTab("skrining") }} />}
+          {tab === "skrining" && <SkriningPage setTab={setTab} setShowBirth={setShowBirth} isPostpartum={isPostpartum} setShowBottomNav={setShowBottomNav} initialForm={openMentalForm ? "mental" : null} onInitialFormConsumed={consumeMentalDeepLink} onOpenEducationTopic={openEducationTopic} onOpenChat={() => setShowChat(true)} />}
+          {tab === "edukasi" && <EdukasiPage initialTopic={educationTopic} initialScreen={educationScreen} onTopicConsumed={consumeEducationTopic} onScreenConsumed={consumeEducationScreen} onOpenSkriningMental={onOpenMental} />}
           {tab === "tracker" && <PengingatPage setShowBottomNav={setShowBottomNav} />}
           {tab === "profil" && <ProfilPage uk={uk} hplLabel={hplLabel} setShowBottomNav={setShowBottomNav} />}
         </div>

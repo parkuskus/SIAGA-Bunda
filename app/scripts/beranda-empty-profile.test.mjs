@@ -10,7 +10,7 @@ try {
     createElement(BerandaPage, {
       uk: 28, progress: 70, countdown: 82, isPostpartum: false,
       setIsPostpartum: () => {}, setShowBirth: () => {},
-      setTab: () => {}, setShowBottomNav: () => {}, onOpenFetalEducation: () => {},
+      setTab: () => {}, setShowBottomNav: () => {}, onOpenFetalEducation: () => {}, onOpenMental: () => {},
     }),
   )
   assert.match(html, /Profil belum diisi/)

@@ -35,6 +35,12 @@ try {
     }))
     assert.match(html, /<button[^>]*>Isi skrining suasana hati EPDS<\/button>/)
   })
+  await test('opening mental screening from home selects the EPDS form instead of reminders', async () => {
+    const { openMentalScreen } = await server.ssrLoadModule('/src/features/skrining/openMentalScreen.ts')
+    const navigation = []
+    openMentalScreen((tab) => navigation.push(tab), (open) => navigation.push(open))
+    assert.deepEqual(navigation, [true, 'skrining'])
+  })
   await test('fetal development greets the mother using the actual week and fruit', async () => {
     const { default: FetalDevelopmentCard } = await server.ssrLoadModule('/src/features/beranda/components/FetalDevelopmentCard.tsx')
     const html = renderToStaticMarkup(createElement(FetalDevelopmentCard, {

@@ -28,6 +28,7 @@ type Props = {
   setTab: (t: "beranda" | "skrining" | "edukasi" | "tracker" | "profil") => void
   setShowBottomNav: (visible: boolean) => void
   onOpenFetalEducation: () => void
+  onOpenMental: () => void
 }
 
 function formatHpl(hpht: string): string {
@@ -39,7 +40,7 @@ function hariIniLabel(): string {
 }
 
 // S-02 Beranda — stage sage + hero illu-12 + sheet (ikut Figma 23:1098)
-export default function BerandaPage({ isPostpartum, setIsPostpartum, setShowBirth, setTab, setShowBottomNav, onOpenFetalEducation }: Props) {
+export default function BerandaPage({ isPostpartum, setIsPostpartum, setShowBirth, setTab, setShowBottomNav, onOpenFetalEducation, onOpenMental }: Props) {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [hariNifas, setHariNifas] = useState(1)
   const [babies, setBabies] = useState<BBLProfile[]>([])
@@ -229,7 +230,7 @@ export default function BerandaPage({ isPostpartum, setIsPostpartum, setShowBirt
         <div data-tour="last-check">
           <LastCheckCard label={lastLabel} dateLabel={lastDate} kategori={last && needsRepeat(last) && last.kategori !== "MERAH" ? "PERLU_ULANG" : last?.kategori} onLihat={() => setTab("skrining")} />
         </div>
-        <button onClick={() => setTab("tracker")} className="flex w-full items-center gap-3 rounded-[24px] bg-white p-4 text-left ring-2 ring-[#FFCFCF] active:scale-[0.99] transition">
+        <button onClick={onOpenMental} className="flex w-full items-center gap-3 rounded-[24px] bg-white p-4 text-left ring-2 ring-[#FFCFCF] active:scale-[0.99] transition">
           <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#FFE2E2] text-[#DB2777]"><Smile className="size-7" /></span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-bold text-[#1D2B29]">Cek Kesehatan Mental</span>
