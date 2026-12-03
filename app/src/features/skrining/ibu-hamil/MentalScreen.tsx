@@ -21,8 +21,8 @@ const QUESTIONS: { q: string; options: [string, string, string, string] }[] = [
   { q: "Pikiran untuk melukai diri sendiri telah terjadi pada saya", options: ["Tidak pernah", "Hanya sesekali", "Ya, cukup sering", "Ya, hampir setiap waktu"] },
 ]
 
-export default function MentalScreen({ onBack, onSuccess }: { onBack: () => void; onSuccess: (r: Awaited<ReturnType<typeof submitMental>>) => void }) {
-  const { loading: draftLoading, userId, detail } = useLatestScreeningDraft("epds")
+export default function MentalScreen({ fase, onBack, onSuccess }: { fase: "hamil" | "nifas"; onBack: () => void; onSuccess: (r: Awaited<ReturnType<typeof submitMental>>) => void }) {
+  const { loading: draftLoading, userId, detail } = useLatestScreeningDraft("epds", false, undefined, fase)
   const [answers, setAnswers] = useState<(number | null)[]>(Array(10).fill(null))
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -50,7 +50,7 @@ export default function MentalScreen({ onBack, onSuccess }: { onBack: () => void
     if (issues.length) { setValidationOpen(true); return }
     setLoading(true)
     try {
-      const res = await submitMental({ userId, answers: answers as number[] })
+      const res = await submitMental({ userId, answers: answers as number[], fase })
       onSuccess(res)
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Gagal menyimpan")

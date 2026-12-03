@@ -3,6 +3,7 @@ import { createUuid } from '@/data/uuid'
 import { syncScreening } from '@/data/sync'
 import { calcMAP, kategoriMAP, kategoriTD } from '@/clinical-rules/mapCalculator'
 import { validateScreening } from '../screeningCompleteness'
+import type { PECheck } from './preeklamsiaChoices'
 
 // S-03d: PreeklamsiScreen — spec S-03d:216-222, SK02 (MAP <90 / 90-99 / >99)
 export type PreeklamsiaInput = {
@@ -22,11 +23,13 @@ export type PreeklamsiaInput = {
   usia?: number
   jarakTahun?: number
   riwayatKeluargaPE?: boolean
+  riwayatPilihan: PECheck[]
   faktorDitinjau?: boolean
 }
 
 export function validatePreeklamsia(v: PreeklamsiaInput): Record<string, string> {
   const e: Record<string, string> = validateScreening('preeklamsia', v as unknown as Record<string, unknown>)
+  if (!v.riwayatPilihan?.length || (v.riwayatPilihan.includes('tidak') && (v.riwayatPilihan.length !== 1 || v.riwayatPE || v.htKronik || v.ginjalKronik || v.diabetesMelitus || v.autoimun || v.riwayatKeluargaPE))) e.riwayatPilihan = 'Pilih riwayat yang sesuai atau Tidak ada.'
   if (!v.userId) e.userId = 'userId wajib'
   if (v.sistolik < 70 || v.sistolik > 250) e.sistolik = 'Tekanan darah atas harus 70–250 mmHg'
   if (v.diastolik < 40 || v.diastolik > 150) e.diastolik = 'Tekanan darah bawah harus 40–150 mmHg'

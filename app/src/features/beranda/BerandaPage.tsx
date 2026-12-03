@@ -6,7 +6,7 @@ import { needsRepeat } from "@/features/skrining/screeningCompleteness"
 import { getCurrentProfile, getCurrentUserId } from "@/data/currentUser"
 import { weeksFromHpht, calcHPL, progressPercent } from "@/clinical-rules/ukHpl"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
-import type { BBLProfile, Profile, ScreeningResult } from "@/data/db"
+import type { BBLProfile, BirthPlan, Profile, ScreeningResult } from "@/data/db"
 import ProfileCard from "./components/ProfileCard"
 import QuickActionGrid from "./components/QuickActionGrid"
 import LastCheckCard from "./components/LastCheckCard"
@@ -14,6 +14,8 @@ import TodayReminderCard from "./components/TodayReminderCard"
 import ProfileAvatar from "@/features/profil/ProfileAvatar"
 import FetalDevelopmentCard from "./components/FetalDevelopmentCard"
 import BirthPlanScreen from "./BirthPlanScreen"
+import { hitungProgress } from "./birthPlanUtils"
+import { getBirthPlan } from "./birthPlanService"
 import { daysUntil, medicineTimes, normalizeTime } from "../../../../supabase/functions/_shared/reminderSchedule"
 
 type Props = {
@@ -49,6 +51,7 @@ export default function BerandaPage({ isPostpartum, setIsPostpartum, setShowBirt
   const [clock, setClock] = useState(() => Date.now())
   const [showBirthPlan, setShowBirthPlan] = useState(false)
   const [birthPlanUserId, setBirthPlanUserId] = useState("")
+  const [birthPlan, setBirthPlan] = useState<BirthPlan | null>(null)
 
   useEffect(() => {
     setShowBottomNav(!showBirthPlan)
@@ -56,10 +59,26 @@ export default function BerandaPage({ isPostpartum, setIsPostpartum, setShowBirt
   }, [showBirthPlan, setShowBottomNav])
 
   useEffect(() => {
+    if (!birthPlanUserId || isPostpartum || showBirthPlan) return
+    let active = true
+    let conflict = false
+    const subscription = liveQuery(() => db.birthPlans.get(birthPlanUserId)).subscribe({
+      next: (plan) => { if (active && !conflict) setBirthPlan(plan ?? null) },
+    })
+    void getBirthPlan(birthPlanUserId).then((result) => {
+      if (!active) return
+      conflict = Boolean(result.conflict)
+      setBirthPlan(result.plan)
+    }).catch(() => {})
+    return () => { active = false; subscription.unsubscribe() }
+  }, [birthPlanUserId, isPostpartum, showBirthPlan])
+
+  useEffect(() => {
     void (async () => {
       const p = await getCurrentProfile()
       if (p) setProfile(p)
       const uid = p?.id ?? (await getCurrentUserId())
+      setBirthPlanUserId(uid)
       const bbl = await db.bblProfiles.where("userId").equals(uid).toArray()
       const orderedBabies = bbl.sort((a, b) => (a.createdAt ?? a.dataLahir).localeCompare(b.createdAt ?? b.dataLahir) || a.id.localeCompare(b.id))
       const birthEntry = (await db.nifasScreenings.where("userId").equals(uid).toArray())
@@ -136,6 +155,7 @@ export default function BerandaPage({ isPostpartum, setIsPostpartum, setShowBirt
   const nama = profile?.nama ? profile.nama.split(" ")[0] : "Bunda"
   const lastLabel = last ? `${needsRepeat(last) ? last.kategori === "MERAH" ? "Bahaya, perlu pemeriksaan ulang" : "Perlu pemeriksaan ulang" : last.kategori === "HIJAU" ? "Kondisi aman" : last.kategori === "KUNING" ? "Skrining Terakhir (Waspada)" : "Skrining Terakhir (Bahaya)"}` : "Belum ada skrining"
   const lastDate = last ? new Date(last.createdAt).toLocaleDateString("id-ID", { day: "numeric", month: "short" }) : "Lakukan skrining pertama"
+  const birthPlanProgress = birthPlan?.userId === birthPlanUserId ? hitungProgress(birthPlan) : { complete: 0, percent: 0 }
 
   if (showBirthPlan) return <BirthPlanScreen userId={birthPlanUserId} onClose={() => setShowBirthPlan(false)} />
 
@@ -192,13 +212,18 @@ export default function BerandaPage({ isPostpartum, setIsPostpartum, setShowBirt
             onEdukasi={() => setTab("edukasi")}
           />
         </div>
-        {!isPostpartum && <button onClick={() => { void getCurrentUserId().then((id) => { setBirthPlanUserId(id); setShowBirthPlan(true) }) }} className="flex w-full items-center gap-3 rounded-[24px] bg-white p-4 text-left ring-1 ring-[#D9E7E2] transition active:scale-[0.99]">
-          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#FFF1E8] text-[#9A5B00]"><ClipboardList className="size-6" /></span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-bold text-[#1D2B29]">Birth Plan dan Persiapan Persalinan (P4K)</span>
-            <span className="block text-xs text-[#536961]">Rencanakan persalinan dan checklist P4K</span>
+        {!isPostpartum && <button onClick={() => { void getCurrentUserId().then((id) => { setBirthPlanUserId(id); setShowBirthPlan(true) }) }} className="w-full rounded-[24px] bg-white p-4 text-left ring-1 ring-[#D9E7E2] transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A6E54]">
+          <span className="flex items-center gap-3">
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#FFF1E8] text-[#9A5B00]"><ClipboardList className="size-6" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-bold text-[#1D2B29]">Birth Plan dan Persiapan Persalinan (P4K)</span>
+              <span className="block text-xs text-[#536961]">Rencanakan persalinan dan checklist P4K</span>
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-[#536961]" />
           </span>
-          <ChevronRight className="size-5 shrink-0 text-[#536961]" />
+          <span className="mt-3 flex justify-between text-xs font-semibold text-[#33443F]"><span>Kelengkapan P4K</span><span>{birthPlanProgress.percent}%</span></span>
+          <span className="mt-2 block h-2.5 overflow-hidden rounded-full bg-[#E7ECE9]" role="progressbar" aria-label="Kelengkapan P4K" aria-valuemin={0} aria-valuemax={100} aria-valuenow={birthPlanProgress.percent}><span className="block h-full rounded-full bg-[#7AAE9A]" style={{ width: `${birthPlanProgress.percent}%` }} /></span>
+          <span className="mt-1.5 block text-xs text-[#536961]">{birthPlanProgress.complete} dari 25 butir sudah dilengkapi</span>
         </button>}
         <p className="text-[15px] font-bold py-2 text-[#1D2B29]">Skrining Kesehatan</p>
         <div data-tour="last-check">

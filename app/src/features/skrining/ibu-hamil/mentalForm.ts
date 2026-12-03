@@ -5,7 +5,7 @@ import { scoreEPDS } from '@/clinical-rules/epds'
 import { validateScreening } from '../screeningCompleteness'
 
 // S-03f: MentalScreen — wrap EPDS Tabel 1 (S-03f:242)
-export type MentalInput = { userId: string; answers: number[] } // 10 item 0-3
+export type MentalInput = { userId: string; answers: number[]; fase: 'hamil' | 'nifas' } // 10 item 0-3
 
 export async function submitMental(input: MentalInput) {
   const errs = validateScreening('epds', input as unknown as Record<string, unknown>)

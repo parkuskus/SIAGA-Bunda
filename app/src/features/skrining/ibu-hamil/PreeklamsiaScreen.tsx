@@ -12,13 +12,13 @@ import ScreeningValidationSheet, { ScreeningMarker } from "../components/Screeni
 import useScreeningValidation from "../components/useScreeningValidation"
 import { isOutsideReferenceRange, numericOrMissing } from "../components/screeningValidationUI"
 import ReferenceHint from "../components/ReferenceHint"
-
-type PECheck = "pe" | "ht" | "ginjal" | "dm" | "autoimun" | "keluarga"
+import { restoreRiwayat, toggleRiwayat, type PECheck } from "./preeklamsiaChoices"
 
 function CheckRow({ checked, label, onToggle }: { checked: boolean; label: string; onToggle: () => void }) {
   return (
     <button
       type="button"
+      aria-pressed={checked}
       onClick={onToggle}
       className={`flex min-h-11 w-full items-center gap-3 rounded-[16px] px-3 text-left text-sm ring-1 transition-colors active:scale-[0.99] ${
         checked ? "bg-[#4A6E54] font-semibold text-white ring-[#4A6E54]" : "bg-white text-[#1D2B29] ring-[#D9E7E2] hover:bg-[#FFFCF6]"
@@ -86,8 +86,8 @@ export default function PreeklamsiaScreen({ onBack, onSuccess }: { onBack: () =>
   useEffect(() => { if (partialRed) { setValidationOpen(false); setEmergencyOpen(true) } }, [partialRed, setValidationOpen])
   /* eslint-enable react-hooks/set-state-in-effect */
 
-  const toggleRiwayat = (id: PECheck) => {
-    setRiwayat((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
+  const handleToggleRiwayat = (id: PECheck) => {
+    setRiwayat((prev) => toggleRiwayat(prev, id))
   }
 
   /* eslint-disable react-hooks/set-state-in-effect -- Restore fields from the saved screening or profile after Dexie loads. */
@@ -105,10 +105,7 @@ export default function PreeklamsiaScreen({ onBack, onSuccess }: { onBack: () =>
     setUsia(String(detail.usia ?? ageFromProfile(profile)))
     setImtPre(detail.imtPre == null ? "" : String(detail.imtPre))
     setJarak(detail.jarakTahun == null ? "" : String(detail.jarakTahun))
-    setRiwayat(([
-      ["riwayatPE", "pe"], ["htKronik", "ht"], ["ginjalKronik", "ginjal"],
-      ["diabetesMelitus", "dm"], ["autoimun", "autoimun"], ["riwayatKeluargaPE", "keluarga"],
-    ] as const).filter(([field]) => detail[field] === true).map(([, key]) => key))
+    setRiwayat(restoreRiwayat(detail))
     setGemeli(detail.kehamilanGanda === true)
     setAnakPertama(detail.nullipara === true)
     setFaktorDitinjau(detail.validasiKelengkapan === 1 && detail.faktorDitinjau === true)
@@ -125,6 +122,7 @@ export default function PreeklamsiaScreen({ onBack, onSuccess }: { onBack: () =>
     setErr(null)
     setFieldErrs({})
     if (!validation.check()) return
+    if (!riwayat.length) { setFieldErrs({ riwayat: "Pilih riwayat yang sesuai atau Tidak ada." }); return }
     setLoading(true)
     try {
       const res = await submitPreeklamsia({
@@ -139,6 +137,7 @@ export default function PreeklamsiaScreen({ onBack, onSuccess }: { onBack: () =>
         diabetesMelitus: riwayat.includes("dm"),
         autoimun: riwayat.includes("autoimun"),
         riwayatKeluargaPE: riwayat.includes("keluarga"),
+        riwayatPilihan: riwayat,
         faktorDitinjau,
         kehamilanGanda: gemeli,
         nullipara: anakPertama,
@@ -191,8 +190,8 @@ export default function PreeklamsiaScreen({ onBack, onSuccess }: { onBack: () =>
                     <div key={field.key} data-screening-field={field.key} className="rounded-[16px] bg-white px-3 py-2.5 ring-1 ring-[#D9E7E2]">
                       <label className="block text-xs text-[#33443F]">{field.label}<ScreeningMarker id={`pe-${field.key}-error`} error={validation.errors[field.key]} /></label>
                       <Input type="number" aria-label={field.label} aria-invalid={!!validation.errors[field.key]} aria-describedby={validation.errors[field.key] ? `pe-${field.key}-error` : undefined} value={field.value} onChange={(event) => field.set(event.target.value)} className="h-auto border-0 bg-transparent p-0 text-base font-bold text-[#DB2777] shadow-none focus-visible:ring-0" />
-                    {field.key === "sistolik" && <ReferenceHint text="Rentang acuan aman: di bawah 140 mmHg." warning={isOutsideReferenceRange(numericOrMissing(field.value), { max: 140, maxInclusive: false })} />}
-                    {field.key === "diastolik" && <ReferenceHint text="Rentang acuan aman: di bawah 90 mmHg." warning={isOutsideReferenceRange(numericOrMissing(field.value), { max: 90, maxInclusive: false })} />}
+                     {field.key === "sistolik" && <ReferenceHint text="Rentang acuan aman: di bawah 140 mmHg." warningLabel="Di luar batas normal" warning={isOutsideReferenceRange(numericOrMissing(field.value), { max: 140, maxInclusive: false })} />}
+                     {field.key === "diastolik" && <ReferenceHint text="Rentang acuan aman: di bawah 90 mmHg." warningLabel="Di luar batas normal" warning={isOutsideReferenceRange(numericOrMissing(field.value), { max: 90, maxInclusive: false })} />}
                     {(field.label === "Usia kehamilan (minggu)" || field.label === "Usia ibu (tahun)") && <span className="text-[11px] text-[#33443F]">Otomatis dari profil</span>}
                   </div>
                 ))}
@@ -220,19 +219,20 @@ export default function PreeklamsiaScreen({ onBack, onSuccess }: { onBack: () =>
           <div className="space-y-3.5">
             <section className="space-y-2.5 rounded-[24px] bg-[#EAF4F0] p-3.5">
               <h2 className="!m-0 text-sm font-bold text-[#1D2B29]">Riwayat dan penyakit penyerta</h2>
-              <CheckRow checked={riwayat.includes("pe")} label="Pernah preeklamsia sebelumnya" onToggle={() => toggleRiwayat("pe")} />
-              <CheckRow checked={riwayat.includes("ht")} label="Darah tinggi menahun" onToggle={() => toggleRiwayat("ht")} />
-              <CheckRow checked={riwayat.includes("ginjal")} label="Penyakit ginjal" onToggle={() => toggleRiwayat("ginjal")} />
-              <CheckRow checked={riwayat.includes("dm")} label="Diabetes melitus" onToggle={() => toggleRiwayat("dm")} />
-              <CheckRow checked={riwayat.includes("autoimun")} label="Autoimun (APS/SLE)" onToggle={() => toggleRiwayat("autoimun")} />
-              <CheckRow checked={riwayat.includes("keluarga")} label="Keluarga ada preeklamsia" onToggle={() => toggleRiwayat("keluarga")} />
+              <CheckRow checked={riwayat.includes("pe")} label="Pernah preeklamsia sebelumnya" onToggle={() => handleToggleRiwayat("pe")} />
+              <CheckRow checked={riwayat.includes("ht")} label="Darah tinggi menahun" onToggle={() => handleToggleRiwayat("ht")} />
+              <CheckRow checked={riwayat.includes("ginjal")} label="Penyakit ginjal" onToggle={() => handleToggleRiwayat("ginjal")} />
+              <CheckRow checked={riwayat.includes("dm")} label="Diabetes melitus" onToggle={() => handleToggleRiwayat("dm")} />
+              <CheckRow checked={riwayat.includes("autoimun")} label="Autoimun (APS/SLE)" onToggle={() => handleToggleRiwayat("autoimun")} />
+              <CheckRow checked={riwayat.includes("keluarga")} label="Keluarga ada preeklamsia" onToggle={() => handleToggleRiwayat("keluarga")} />
+              <CheckRow checked={riwayat.includes("tidak")} label="Tidak ada" onToggle={() => handleToggleRiwayat("tidak")} />
             </section>
             <section className="space-y-2.5 rounded-[24px] bg-[#EAF4F0] p-3.5">
               <h2 className="!m-0 text-[13px] font-bold text-[#1D2B29]">Kondisi kehamilan ini</h2>
               <CheckRow checked={gemeli} label="Hamil kembar" onToggle={() => setGemeli((value) => !value)} />
               <CheckRow checked={anakPertama} label="Anak pertama (nullipara)" onToggle={() => setAnakPertama((value) => !value)} />
             </section>
-             <label data-screening-field="faktorDitinjau" className="flex min-h-11 items-center gap-2 text-sm text-[#33443F]"><input type="checkbox" checked={faktorDitinjau} onChange={(event) => setFaktorDitinjau(event.target.checked)} />Saya sudah meninjau semua faktor di atas. Yang tidak dipilih berarti Tidak.<ScreeningMarker error={validation.errors.faktorDitinjau} /></label>
+              <label data-screening-field="faktorDitinjau" className="flex min-h-11 items-center gap-2 text-sm text-[#33443F]"><input type="checkbox" checked={faktorDitinjau} onChange={(event) => setFaktorDitinjau(event.target.checked)} />Saya sudah mengisi formulir sesuai dengan hasil pemeriksaan<ScreeningMarker error={validation.errors.faktorDitinjau} /></label>
           </div>
         )}
 

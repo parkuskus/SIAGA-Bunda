@@ -26,8 +26,10 @@ import { supabase } from "@/data/supabase"
 import type { BBLProfile } from "@/data/db"
 
 type SkriningTab = "hamil" | "nifas" | "bbl"
-type ActiveForm = null | "risk" | "gizi" | "danger" | "preeklamsia" | "dmg" | "mental" | "nifas" | "laktasi" | "ikterus" | "hipotiroid"
+type ActiveForm = null | "risk" | "gizi" | "danger" | "preeklamsia" | "dmg" | "mental" | "mental-nifas" | "nifas" | "laktasi" | "ikterus" | "hipotiroid"
 type AnyResult = { warna: string; kategori?: string; skor?: number; extra?: string; perluUlang?: boolean; perluTinjauGizi?: boolean }
+const resultKey = (key: string, babyId: string) =>
+  ["ikterus", "hipotiroid"].includes(key) ? `${key}:${babyId || "no-baby"}` : key
 
 export default function SkriningPage({
   setTab,
@@ -84,12 +86,9 @@ export default function SkriningPage({
   const isNifasActive = isPostpartum
 
   const HAMIL_KEYS = ["risk", "gizi", "danger", "preeklamsia", "dmg", "mental"] as const
-  const NIFAS_BBL_KEYS = ["nifas", "laktasi", "ikterus", "hipotiroid"] as const
-  const resultKey = (key: string, babyId = selectedBabyId) =>
-    ["ikterus", "hipotiroid"].includes(key) ? `${key}:${babyId || "no-baby"}` : key
-
+  const NIFAS_BBL_KEYS = ["nifas", "laktasi", "mental-nifas", "ikterus", "hipotiroid"] as const
   const relevantKeys = isNifasActive ? (NIFAS_BBL_KEYS as unknown as string[]) : (HAMIL_KEYS as unknown as string[])
-  const doneCount = relevantKeys.filter((k) => results[resultKey(k)] && !results[resultKey(k)].perluUlang && isToday((results[resultKey(k)] as { createdAt?: string }).createdAt)).length
+  const doneCount = relevantKeys.filter((k) => results[resultKey(k, selectedBabyId)] && !results[resultKey(k, selectedBabyId)].perluUlang && isToday((results[resultKey(k, selectedBabyId)] as { createdAt?: string }).createdAt)).length
   const totalForMode = relevantKeys.length
   const progressPct = totalForMode ? Math.round((doneCount / totalForMode) * 100) : 0
 
@@ -142,14 +141,14 @@ export default function SkriningPage({
           danger_sign: "danger",
           preeklamsia: "preeklamsia",
           dmg: "dmg",
-          epds: "mental",
+           epds: "mental",
           nifas: "nifas",
           laktasi: "laktasi",
           ikterus: "ikterus",
           hipotiroid: "hipotiroid",
         }
         for (const r of all.sort((a, b) => b.createdAt.localeCompare(a.createdAt))) {
-          const k = tipeToKey[r.tipe] ?? r.tipe
+          const k = r.tipe === "epds" && r.detail?.fase === "nifas" ? "mental-nifas" : tipeToKey[r.tipe] ?? r.tipe
           const babyId = typeof r.detail?.babyId === "string" ? r.detail.babyId : uid
           const stateKey = resultKey(k, babyId)
           if (!map[stateKey]) map[stateKey] = { warna: r.kategori, kategori: r.kategori, skor: r.skor, extra: String(r.skor), createdAt: r.createdAt, perluUlang: needsRepeat(r), perluTinjauGizi: needsGiziReview(r) }
@@ -190,7 +189,7 @@ export default function SkriningPage({
 
   const handleSuccess = (key: string, r: AnyResult, meta?: { tipeLabel: string; faktorRisiko?: string[]; faktorAman?: string[]; skor?: number | string; kategori?: string; skorLabel?: string; rekomendasiTambahan?: string[]; perluTinjauGizi?: boolean }) => {
     const withDate = { ...r, perluUlang: false, createdAt: new Date().toISOString() } as AnyResult & { createdAt: string }
-    setResults((prev) => ({ ...prev, [resultKey(key)]: withDate }))
+    setResults((prev) => ({ ...prev, [resultKey(key, selectedBabyId)]: withDate }))
     setActiveForm(null)
     if (meta) {
       const warna = r.warna as "HIJAU" | "KUNING" | "MERAH"
@@ -279,10 +278,10 @@ export default function SkriningPage({
       </div>
     )
   }
-  if (activeForm === "mental") {
+  if (activeForm === "mental" || activeForm === "mental-nifas") {
     return (
       <div className="space-y-4">
-        <MentalScreen onBack={() => setActiveForm(null)} onSuccess={(r) => handleSuccess("mental", { warna: r.kategori, skor: r.total }, { tipeLabel: "Kesehatan Mental (EPDS)", kategori: r.kategori, skor: r.total, skorLabel: `EPDS ${r.total}`, faktorRisiko: r.kategori !== "HIJAU" ? [`Skor EPDS ${r.total} — ${r.kategori}`] : [], faktorAman: r.kategori === "HIJAU" ? ["Suasana hati dalam batas normal"] : [] })} />
+         <MentalScreen key={isPostpartum ? "nifas" : "hamil"} fase={isPostpartum ? "nifas" : "hamil"} onBack={() => setActiveForm(null)} onSuccess={(r) => handleSuccess(isPostpartum ? "mental-nifas" : "mental", { warna: r.kategori, skor: r.total }, { tipeLabel: "Kesehatan Mental (EPDS)", kategori: r.kategori, skor: r.total, skorLabel: `EPDS ${r.total}`, faktorRisiko: r.kategori !== "HIJAU" ? [`Skor EPDS ${r.total} — ${r.kategori}`] : [], faktorAman: r.kategori === "HIJAU" ? ["Suasana hati dalam batas normal"] : [] })} />
       </div>
     )
   }
@@ -380,7 +379,8 @@ export default function SkriningPage({
     : skriningTab === "nifas" && isPostpartum
       ? [
           { key: "nifas", title: "Skrining Masa Nifas", sub: "Cek harian 0 sampai 42 hari setelah lahiran", icon: <HeartPulse className="size-6 text-[#DB2777]" />, iconBg: "bg-[#FFE2E2]" },
-          { key: "laktasi", title: "Skrining Laktasi dan Menyusui", sub: "Cek kecukupan ASI dan masalah menyusui", icon: <Baby className="size-6 text-[#16685C]" />, iconBg: "bg-[#DFF0EA]" },
+           { key: "laktasi", title: "Skrining Laktasi dan Menyusui", sub: "Cek kecukupan ASI dan masalah menyusui", icon: <Baby className="size-6 text-[#16685C]" />, iconBg: "bg-[#DFF0EA]" },
+           { key: "mental-nifas", title: "Suasana Kesehatan Mental", sub: "Skrining untuk memantau suasana hati Bunda", icon: <Brain className="size-6 text-[#DB2777]" />, iconBg: "bg-[#FFE2E2]" },
         ]
       : skriningTab === "bbl" && isPostpartum
         ? [
@@ -459,7 +459,7 @@ export default function SkriningPage({
 
         <div className="space-y-2.5 rounded-[24px] bg-[#EAF4F0] p-2">
           {menuItems.length ? menuItems.map((item) => {
-            const result = results[resultKey(item.key)]
+            const result = results[resultKey(item.key, selectedBabyId)]
             const statusClass = !result
               ? "border border-[#D9E7E2] bg-white text-[#33443F]"
                : result.warna === "MERAH"

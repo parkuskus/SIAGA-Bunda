@@ -141,17 +141,20 @@ export default function SkriningResultScreen({
               </li>
             ))}
           </ul>
-          {warna !== "HIJAU" && faktorAman.length > 0 && (
+        </section>
+        {warna !== "HIJAU" && faktorAman.length > 0 && (
+          <section className="rounded-[24px] bg-[#EAF4F0] p-3.5">
+            <h2 className="!m-0 text-sm font-bold text-[#1D2B29]">Temuan lain</h2>
             <ul className="mt-2 space-y-1.5">
               {faktorAman.map((factor) => (
                 <li key={factor} className="flex gap-2 text-xs leading-relaxed text-[#33443F]">
-                  <span className={`mt-[5px] size-2 shrink-0 rounded-full ${cfg.factorDot}`} />
+                  <span className="mt-[5px] size-2 shrink-0 rounded-full bg-[#7AAE9A]" />
                   <span className="min-w-0">{factor}</span>
                 </li>
               ))}
             </ul>
-          )}
-        </section>
+          </section>
+        )}
 
         <section className="rounded-[24px] bg-[#EAF4F0] p-3.5">
           <h2 className="!m-0 text-sm font-bold text-[#1D2B29]">Langkah berikutnya</h2>
@@ -191,9 +194,9 @@ export default function SkriningResultScreen({
         )}
 
         <section className="space-y-2 rounded-[20px] bg-[#EAF4F0] p-3.5">
-          <p className="text-xs leading-relaxed text-[#33443F]">Kira dapat memberi informasi awal tentang hasil ini. Hasil skrining bukan diagnosis. Untuk diagnosis yang valid, perlu pemeriksaan langsung oleh tenaga kesehatan.</p>
+          <p className="text-xs leading-relaxed text-[#33443F]">KIRA dapat memberi informasi awal tentang hasil ini. Hasil skrining bukan diagnosis. Untuk diagnosis yang valid, perlu pemeriksaan langsung oleh tenaga kesehatan.</p>
           <Button variant="outline" onClick={onOpenChat} className="min-h-11 w-full rounded-full border-[#D9E7E2] bg-white font-bold text-[#33443F]">
-            <MessageCircleHeart className="size-4" aria-hidden="true" /> Tanya Kira tentang hasil ini
+            <MessageCircleHeart className="size-4" aria-hidden="true" /> Tanya KIRA tentang hasil ini
           </Button>
         </section>
 

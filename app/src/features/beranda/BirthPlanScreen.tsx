@@ -6,6 +6,7 @@ import { flushSyncQueue, syncBirthPlan } from "@/data/sync"
 import type { BirthPlan } from "@/data/db"
 import { generateBirthPlanPDF, shareBirthPlanPDF } from "@/services/exportService"
 import { savedStatusMessage } from "@/features/sync/syncStatusCopy"
+import { hitungProgress } from "./birthPlanUtils"
 import { CHECKLIST_PERLENGKAPAN, getBirthPlan, pilihVersiRencana, rencanaKosong, simpanLokalDanSinkronkan, TANDA_PERSALINAN, type BirthPlanSyncStatus } from "./birthPlanService"
 
 type Props = { userId: string; readOnly?: boolean; onClose: () => void }
@@ -16,14 +17,6 @@ const moneyLabel = (value: number | null) => value === null
   ? "Belum diisi"
   : new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value)
 const formatRupiahInput = (value: number | null) => value === null ? "" : new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(value)
-
-function hitungProgress(plan: BirthPlan) {
-  const fields = [plan.penolong, plan.tempatBersalin, plan.pendamping, plan.hpBidanSiaga, plan.donor1Nama, plan.donor1GolonganDarah, plan.donor2Nama, plan.donor2GolonganDarah, plan.transportasi]
-  const inputsComplete = fields.filter((value) => Boolean(value.trim())).length + Number(plan.danaDikonfirmasi && plan.estimasiDana !== null)
-  const checklistComplete = Object.values(plan.checklistPerlengkapan).filter(Boolean).length
-  const signsComplete = Object.values(plan.tandaPersalinanDipahami).filter(Boolean).length
-  return { complete: inputsComplete + checklistComplete + signsComplete, percent: Math.round(((inputsComplete + checklistComplete + signsComplete) / 25) * 100), checklistComplete, signsComplete }
-}
 
 function daftarKekurangan(plan: BirthPlan): Missing[] {
   const missing: Missing[] = []

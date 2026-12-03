@@ -12,17 +12,17 @@ export default function FetalDevelopmentCard({ gestationalWeek, onOpenEducation,
 
   return (
     <section data-tour="fetal-development" className="overflow-hidden rounded-[24px] bg-white ring-1 ring-[#D9E7E2]">
-      <div className="flex items-center justify-between px-4 pt-4">
-        <div>
+      <div className="px-4 pt-4">
+        <div className="flex items-center justify-between gap-2">
           <p className="text-xs font-bold text-[#4A6E54]">PERKEMBANGAN JANIN</p>
-          {material && (
-            <>
-              <h2 className="mt-1 text-lg font-extrabold text-[#1D2B29]">Usia kehamilan {gestationalWeek} minggu</h2>
-              <p className="text-sm font-semibold text-[#536961]">Materi minggu ke-{material.week}, sebesar {material.fruit}</p>
-            </>
-          )}
+          {material && <span className="shrink-0 whitespace-nowrap rounded-full bg-[#EAF4F0] px-2.5 py-1.5 text-[11px] font-bold text-[#4A6E54]">Trimester {material.trimester}</span>}
         </div>
-        {material && <span className="rounded-full bg-[#EAF4F0] px-3 py-1.5 text-xs font-bold text-[#4A6E54]">Trimester {material.trimester}</span>}
+        {material && (
+          <>
+            <h2 className="mt-1 text-lg font-extrabold text-[#1D2B29]">Usia kehamilan {gestationalWeek} minggu</h2>
+            <p className="mt-1 text-sm font-semibold leading-relaxed text-[#536961]">Hebat Bunda, sudah memasuki minggu ke-{gestationalWeek} dan si kecil kini sudah sebesar {material.fruit.toLowerCase()}. Terus jaga kesehatan ya.</p>
+          </>
+        )}
       </div>
       {material ? (
         <>
