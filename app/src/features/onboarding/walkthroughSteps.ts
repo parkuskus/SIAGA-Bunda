@@ -14,7 +14,7 @@ const steps: (WalkthroughStep & { pregnancyOnly?: boolean })[] = [
   { target: "quick-actions", tab: "beranda", title: "Akses cepat", description: "Buka Skrining, catat berat badan, lihat Pengingat, atau langsung ke materi Edukasi." },
   { target: "last-check", tab: "beranda", title: "Skrining terakhir", description: "Lihat status dan tanggal skrining terakhir. Ketuk kartu untuk membuka pemeriksaan." },
   { target: "nav-skrining", tab: "skrining", title: "Skrining kesehatan", description: "Pilih pemeriksaan sesuai kondisi Bunda. Hasil membantu menentukan langkah berikutnya." },
-  { target: "nav-edukasi", tab: "edukasi", title: "Belajar dan bertanya", description: "Pilih materi kesehatan ibu dan bayi. Tombol Kira di atas navigasi membuka ruang tanya jawab." },
+  { target: "nav-edukasi", tab: "edukasi", title: "Belajar dan bertanya", description: "Pilih materi kesehatan ibu dan bayi. Tombol KIRA di atas navigasi membuka ruang tanya jawab." },
   { target: "nav-tracker", tab: "tracker", title: "Pengingat dan catatan", description: "Atur jadwal ANC dan suplemen, catat berat badan, serta tulis diary perjalanan Bunda." },
   { target: "nav-profil", tab: "profil", title: "Profil dan riwayat", description: "Perbarui data diri, lihat riwayat skrining, dan buat ringkasan PDF." },
 ]

@@ -18,7 +18,7 @@ export default function FetalDevelopmentCard({ gestationalWeek, onOpenEducation,
           {material && (
             <>
               <h2 className="mt-1 text-lg font-extrabold text-[#1D2B29]">Usia kehamilan {gestationalWeek} minggu</h2>
-              <p className="text-sm font-semibold text-[#536961]">Materi minggu ke-{material.week}, sebesar {material.fruit}</p>
+              <p className="mt-1 text-sm font-semibold leading-relaxed text-[#536961]">Hebat Bunda, sudah memasuki minggu ke-{gestationalWeek} dan si kecil kini sudah sebesar {material.fruit.toLowerCase()}. Terus jaga kesehatan ya.</p>
             </>
           )}
         </div>

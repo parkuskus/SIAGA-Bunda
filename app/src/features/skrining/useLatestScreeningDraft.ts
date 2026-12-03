@@ -14,7 +14,7 @@ type Draft = {
   prefill: MeasurementPrefill | null
 }
 
-export function useLatestScreeningDraft(tipe: string, includePrefill = false, babyId?: string): Draft {
+export function useLatestScreeningDraft(tipe: string, includePrefill = false, babyId?: string, fase?: "hamil" | "nifas"): Draft {
   const [draft, setDraft] = useState<Draft>({ loading: true, userId: "", detail: null, profile: null, prefill: null })
 
   useEffect(() => {
@@ -32,7 +32,7 @@ export function useLatestScreeningDraft(tipe: string, includePrefill = false, ba
         if (active) setDraft({
           loading: false,
           userId,
-          detail: latestScreeningDraft(rows, userId, tipe, babyId),
+          detail: latestScreeningDraft(rows, userId, tipe, babyId, fase),
           profile: profile?.id === userId ? profile : null,
           prefill: includePrefill ? measurementPrefill(measurementRows, weights) : null,
         })
@@ -41,7 +41,7 @@ export function useLatestScreeningDraft(tipe: string, includePrefill = false, ba
       }
     })()
     return () => { active = false }
-  }, [tipe, includePrefill, babyId])
+  }, [tipe, includePrefill, babyId, fase])
 
   return draft
 }

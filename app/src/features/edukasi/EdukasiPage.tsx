@@ -12,7 +12,7 @@ import TipsKehamilanScreen from "./TipsKehamilanScreen"
 import PerawatanBayiScreen from "./PerawatanBayiScreen"
 import type { ResultEducationTopic } from "./resultTopics"
 
-export default function EdukasiPage({ onOpenSkriningMental, isPostpartum, initialTopic = null, initialScreen = null, onTopicConsumed, onScreenConsumed }: { onOpenSkriningMental: () => void; isPostpartum: boolean; initialTopic?: ResultEducationTopic | null; initialScreen?: "janin" | null; onTopicConsumed: () => void; onScreenConsumed: () => void }) {
+export default function EdukasiPage({ onOpenSkriningMental, initialTopic = null, initialScreen = null, onTopicConsumed, onScreenConsumed }: { onOpenSkriningMental: () => void; initialTopic?: ResultEducationTopic | null; initialScreen?: "janin" | null; onTopicConsumed: () => void; onScreenConsumed: () => void }) {
   const [screen, setScreen] = useState<"menu" | "fertilisasi" | "janin" | "s06c" | "fisiologi" | "bahaya" | "psikologi" | "imd" | "persalinan" | "s06i" | "s06j">(() => initialScreen ?? initialTopic ?? "menu")
 
   useEffect(() => {
@@ -39,7 +39,7 @@ export default function EdukasiPage({ onOpenSkriningMental, isPostpartum, initia
     return <TandaBahayaScreen onBack={() => setScreen("menu")} />
   }
   if (screen === "psikologi") {
-    return <PsikologiScreen onBack={() => setScreen("menu")} onOpenSkrining={onOpenSkriningMental} canOpenSkrining={!isPostpartum} />
+    return <PsikologiScreen onBack={() => setScreen("menu")} onOpenSkrining={onOpenSkriningMental} canOpenSkrining />
   }
   if (screen === "imd") return <ImdScreen onBack={() => setScreen("menu")} />
   if (screen === "persalinan") return <TandaPersalinanScreen onBack={() => setScreen("menu")} />

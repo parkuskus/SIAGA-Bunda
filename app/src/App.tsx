@@ -1,5 +1,4 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react"
-import { MessageCircleHeart } from "lucide-react"
 import BottomNav from "@/shared/components/layout/BottomNav"
 import BirthDialog from "@/shared/components/layout/BirthDialog"
 import { Dialog, DialogContent } from "@/components/ui/dialog"
@@ -179,7 +178,7 @@ export default function App() {
             />
           )}
           {tab === "skrining" && <SkriningPage setTab={setTab} setShowBirth={setShowBirth} isPostpartum={isPostpartum} setShowBottomNav={setShowBottomNav} initialForm={openMentalFromEdu ? "mental" : null} onInitialFormConsumed={consumeMentalDeepLink} onOpenEducationTopic={openEducationTopic} onOpenChat={() => setShowChat(true)} />}
-          {tab === "edukasi" && <EdukasiPage isPostpartum={isPostpartum} initialTopic={educationTopic} initialScreen={educationScreen} onTopicConsumed={consumeEducationTopic} onScreenConsumed={consumeEducationScreen} onOpenSkriningMental={() => { if (isPostpartum) return; setOpenMentalFromEdu(true); setTab("skrining") }} />}
+          {tab === "edukasi" && <EdukasiPage initialTopic={educationTopic} initialScreen={educationScreen} onTopicConsumed={consumeEducationTopic} onScreenConsumed={consumeEducationScreen} onOpenSkriningMental={() => { setOpenMentalFromEdu(true); setTab("skrining") }} />}
           {tab === "tracker" && <PengingatPage setShowBottomNav={setShowBottomNav} />}
           {tab === "profil" && <ProfilPage uk={uk} hplLabel={hplLabel} setShowBottomNav={setShowBottomNav} />}
         </div>
@@ -187,14 +186,15 @@ export default function App() {
 
       {showBottomNav && <BottomNav active={tab} onChange={setTab} />}
 
-      {/* ponytail: FAB Kira — sheet overlay, BottomNav 5 tab tidak berubah */}
+      {/* ponytail: tombol KIRA membuka sheet tanpa mengubah navigasi bawah */}
       {showBottomNav && (
         <button
-          aria-label="Tanya Kira"
+          aria-label="Tanya KIRA"
           onClick={() => setShowChat(true)}
-          className="fixed bottom-24 right-[max(1rem,calc(50%-240px+1rem))] z-40 grid size-[56px] place-items-center rounded-full bg-[#4A6E54] text-white shadow-lg active:scale-95"
+          className="fixed bottom-24 right-[max(1rem,calc(50%-240px+1rem))] z-40 flex min-h-16 items-center gap-1 rounded-full bg-[#4A6E54] py-1 pl-1 pr-4 text-white shadow-lg ring-2 ring-white transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#DB2777] active:scale-95"
         >
-          <MessageCircleHeart className="size-6" />
+          <img src="/logo-KIRA.webp" alt="" className="size-14 shrink-0 rounded-full object-contain" />
+          <span className="text-sm font-bold">Tanya KIRA</span>
         </button>
       )}
 

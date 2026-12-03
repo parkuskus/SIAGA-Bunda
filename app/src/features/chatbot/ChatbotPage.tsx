@@ -103,7 +103,7 @@ export default function ChatbotPage({ onClose }: { onClose: () => void }) {
       telemetry.firstOutput("error")
       telemetry.complete()
       setMsgs((current) => {
-        const error = { dari: "kira" as const, teks: "Maaf Bunda, Kira belum bisa menjawab sekarang. Coba lagi sebentar lagi ya." }
+        const error = { dari: "kira" as const, teks: "Maaf Bunda, KIRA belum bisa menjawab sekarang. Coba lagi sebentar lagi ya." }
         const last = current[current.length - 1]
         if (last?.dari === "kira") return [...current.slice(0, -1), error]
         return [...current, error]
@@ -211,7 +211,7 @@ export default function ChatbotPage({ onClose }: { onClose: () => void }) {
             event.currentTarget.style.height = `${Math.min(event.currentTarget.scrollHeight, 128)}px`
           }}
           disabled={loading}
-          aria-label="Pesan untuk Kira"
+          aria-label="Pesan untuk KIRA"
           placeholder={PLACEHOLDER}
           className="min-h-12 max-h-32 min-w-0 flex-1 resize-none overflow-y-auto rounded-[24px] border border-[#D9E7E2] bg-[#FFFCF6] px-4 py-3 text-sm leading-6 text-[#1D2B29] outline-none placeholder:text-[#6C757D] focus-visible:ring-2 focus-visible:ring-[#7AAE9A] disabled:opacity-60"
         />
