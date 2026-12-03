@@ -189,12 +189,12 @@ export default function App() {
       {/* ponytail: tombol KIRA membuka sheet tanpa mengubah navigasi bawah */}
       {showBottomNav && (
         <button
+          type="button"
           aria-label="Tanya KIRA"
           onClick={() => setShowChat(true)}
-          className="fixed bottom-24 right-[max(1rem,calc(50%-240px+1rem))] z-40 flex min-h-16 items-center gap-1 rounded-full bg-[#4A6E54] py-1 pl-1 pr-4 text-white shadow-lg ring-2 ring-white transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#DB2777] active:scale-95"
+          className="fixed bottom-24 right-[max(1rem,calc(50%-240px+1rem))] z-40 size-24 border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E54]"
         >
-          <img src="/logo-KIRA.webp" alt="" className="size-14 shrink-0 rounded-full object-contain" />
-          <span className="text-sm font-bold">Tanya KIRA</span>
+          <img src="/logo-KIRA.webp" alt="" className="block size-full object-contain" />
         </button>
       )}
 

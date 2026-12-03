@@ -46,6 +46,13 @@ try {
     }))
     assert.doesNotMatch(missing, /Hebat Bunda/)
   })
+  await test('trimester badge stays beside the fetal-development label on one line', async () => {
+    const { default: FetalDevelopmentCard } = await server.ssrLoadModule('/src/features/beranda/components/FetalDevelopmentCard.tsx')
+    const html = renderToStaticMarkup(createElement(FetalDevelopmentCard, {
+      gestationalWeek: 13, onOpenEducation() {}, onOpenProfile() {},
+    }))
+    assert.match(html, /PERKEMBANGAN JANIN<\/p><span[^>]*whitespace-nowrap[^>]*>Trimester 1<\/span><\/div><h2[^>]*>Usia kehamilan 13 minggu<\/h2>/)
+  })
   await test('birth plan progress counts the same 25 items for home and detail', async () => {
     const { hitungProgress } = await server.ssrLoadModule('/src/features/beranda/birthPlanUtils.ts')
     const { rencanaKosong } = await server.ssrLoadModule('/src/features/beranda/birthPlanService.ts')
